@@ -94,6 +94,49 @@ public class ContentCoverage implements Serializable {
 
 	@io.swagger.v3.oas.annotations.media.Schema
 	@Valid
+	public ColumnCategory[] getColumnCategories() {
+		if (_columnCategoriesSupplier != null) {
+			columnCategories = _columnCategoriesSupplier.get();
+
+			_columnCategoriesSupplier = null;
+		}
+
+		return columnCategories;
+	}
+
+	public void setColumnCategories(ColumnCategory[] columnCategories) {
+		this.columnCategories = columnCategories;
+
+		_columnCategoriesSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setColumnCategories(
+		UnsafeSupplier<ColumnCategory[], Exception>
+			columnCategoriesUnsafeSupplier) {
+
+		_columnCategoriesSupplier = () -> {
+			try {
+				return columnCategoriesUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	protected ColumnCategory[] columnCategories;
+
+	@JsonIgnore
+	private Supplier<ColumnCategory[]> _columnCategoriesSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema
+	@Valid
 	public ContentCoverageEntry[] getContentCoverageEntries() {
 		if (_contentCoverageEntriesSupplier != null) {
 			contentCoverageEntries = _contentCoverageEntriesSupplier.get();
@@ -139,29 +182,29 @@ public class ContentCoverage implements Serializable {
 
 	@io.swagger.v3.oas.annotations.media.Schema
 	@Valid
-	public FunnelStage[] getFunnelStages() {
-		if (_funnelStagesSupplier != null) {
-			funnelStages = _funnelStagesSupplier.get();
+	public RowCategory[] getRowCategories() {
+		if (_rowCategoriesSupplier != null) {
+			rowCategories = _rowCategoriesSupplier.get();
 
-			_funnelStagesSupplier = null;
+			_rowCategoriesSupplier = null;
 		}
 
-		return funnelStages;
+		return rowCategories;
 	}
 
-	public void setFunnelStages(FunnelStage[] funnelStages) {
-		this.funnelStages = funnelStages;
+	public void setRowCategories(RowCategory[] rowCategories) {
+		this.rowCategories = rowCategories;
 
-		_funnelStagesSupplier = null;
+		_rowCategoriesSupplier = null;
 	}
 
 	@JsonIgnore
-	public void setFunnelStages(
-		UnsafeSupplier<FunnelStage[], Exception> funnelStagesUnsafeSupplier) {
+	public void setRowCategories(
+		UnsafeSupplier<RowCategory[], Exception> rowCategoriesUnsafeSupplier) {
 
-		_funnelStagesSupplier = () -> {
+		_rowCategoriesSupplier = () -> {
 			try {
-				return funnelStagesUnsafeSupplier.get();
+				return rowCategoriesUnsafeSupplier.get();
 			}
 			catch (RuntimeException runtimeException) {
 				throw runtimeException;
@@ -174,52 +217,10 @@ public class ContentCoverage implements Serializable {
 
 	@GraphQLField
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
-	protected FunnelStage[] funnelStages;
+	protected RowCategory[] rowCategories;
 
 	@JsonIgnore
-	private Supplier<FunnelStage[]> _funnelStagesSupplier;
-
-	@io.swagger.v3.oas.annotations.media.Schema
-	@Valid
-	public Persona[] getPersonas() {
-		if (_personasSupplier != null) {
-			personas = _personasSupplier.get();
-
-			_personasSupplier = null;
-		}
-
-		return personas;
-	}
-
-	public void setPersonas(Persona[] personas) {
-		this.personas = personas;
-
-		_personasSupplier = null;
-	}
-
-	@JsonIgnore
-	public void setPersonas(
-		UnsafeSupplier<Persona[], Exception> personasUnsafeSupplier) {
-
-		_personasSupplier = () -> {
-			try {
-				return personasUnsafeSupplier.get();
-			}
-			catch (RuntimeException runtimeException) {
-				throw runtimeException;
-			}
-			catch (Exception exception) {
-				throw new RuntimeException(exception);
-			}
-		};
-	}
-
-	@GraphQLField
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
-	protected Persona[] personas;
-
-	@JsonIgnore
-	private Supplier<Persona[]> _personasSupplier;
+	private Supplier<RowCategory[]> _rowCategoriesSupplier;
 
 	@Override
 	public boolean equals(Object object) {
@@ -260,6 +261,28 @@ public class ContentCoverage implements Serializable {
 			sb.append(assetCount);
 		}
 
+		ColumnCategory[] columnCategories = getColumnCategories();
+
+		if (columnCategories != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"columnCategories\": ");
+
+			sb.append("[");
+
+			for (int i = 0; i < columnCategories.length; i++) {
+				sb.append(String.valueOf(columnCategories[i]));
+
+				if ((i + 1) < columnCategories.length) {
+					sb.append(", ");
+				}
+			}
+
+			sb.append("]");
+		}
+
 		ContentCoverageEntry[] contentCoverageEntries =
 			getContentCoverageEntries();
 
@@ -283,43 +306,21 @@ public class ContentCoverage implements Serializable {
 			sb.append("]");
 		}
 
-		FunnelStage[] funnelStages = getFunnelStages();
+		RowCategory[] rowCategories = getRowCategories();
 
-		if (funnelStages != null) {
+		if (rowCategories != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
-			sb.append("\"funnelStages\": ");
+			sb.append("\"rowCategories\": ");
 
 			sb.append("[");
 
-			for (int i = 0; i < funnelStages.length; i++) {
-				sb.append(String.valueOf(funnelStages[i]));
+			for (int i = 0; i < rowCategories.length; i++) {
+				sb.append(String.valueOf(rowCategories[i]));
 
-				if ((i + 1) < funnelStages.length) {
-					sb.append(", ");
-				}
-			}
-
-			sb.append("]");
-		}
-
-		Persona[] personas = getPersonas();
-
-		if (personas != null) {
-			if (sb.length() > 1) {
-				sb.append(", ");
-			}
-
-			sb.append("\"personas\": ");
-
-			sb.append("[");
-
-			for (int i = 0; i < personas.length; i++) {
-				sb.append(String.valueOf(personas[i]));
-
-				if ((i + 1) < personas.length) {
+				if ((i + 1) < rowCategories.length) {
 					sb.append(", ");
 				}
 			}
@@ -449,4 +450,4 @@ public class ContentCoverage implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:206560395
+// LIFERAY-REST-BUILDER-HASH:-1120118145

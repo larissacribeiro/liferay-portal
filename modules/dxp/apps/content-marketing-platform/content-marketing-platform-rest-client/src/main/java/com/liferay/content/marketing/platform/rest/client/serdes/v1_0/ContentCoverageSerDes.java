@@ -5,10 +5,10 @@
 
 package com.liferay.content.marketing.platform.rest.client.serdes.v1_0;
 
+import com.liferay.content.marketing.platform.rest.client.dto.v1_0.ColumnCategory;
 import com.liferay.content.marketing.platform.rest.client.dto.v1_0.ContentCoverage;
 import com.liferay.content.marketing.platform.rest.client.dto.v1_0.ContentCoverageEntry;
-import com.liferay.content.marketing.platform.rest.client.dto.v1_0.FunnelStage;
-import com.liferay.content.marketing.platform.rest.client.dto.v1_0.Persona;
+import com.liferay.content.marketing.platform.rest.client.dto.v1_0.RowCategory;
 import com.liferay.content.marketing.platform.rest.client.json.BaseJSONParser;
 
 import jakarta.annotation.Generated;
@@ -60,6 +60,29 @@ public class ContentCoverageSerDes {
 			sb.append(contentCoverage.getAssetCount());
 		}
 
+		if (contentCoverage.getColumnCategories() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"columnCategories\": ");
+
+			sb.append("[");
+
+			for (int i = 0; i < contentCoverage.getColumnCategories().length;
+				 i++) {
+
+				sb.append(
+					String.valueOf(contentCoverage.getColumnCategories()[i]));
+
+				if ((i + 1) < contentCoverage.getColumnCategories().length) {
+					sb.append(", ");
+				}
+			}
+
+			sb.append("]");
+		}
+
 		if (contentCoverage.getContentCoverageEntries() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -86,39 +109,22 @@ public class ContentCoverageSerDes {
 			sb.append("]");
 		}
 
-		if (contentCoverage.getFunnelStages() != null) {
+		if (contentCoverage.getRowCategories() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
-			sb.append("\"funnelStages\": ");
+			sb.append("\"rowCategories\": ");
 
 			sb.append("[");
 
-			for (int i = 0; i < contentCoverage.getFunnelStages().length; i++) {
-				sb.append(String.valueOf(contentCoverage.getFunnelStages()[i]));
+			for (int i = 0; i < contentCoverage.getRowCategories().length;
+				 i++) {
 
-				if ((i + 1) < contentCoverage.getFunnelStages().length) {
-					sb.append(", ");
-				}
-			}
+				sb.append(
+					String.valueOf(contentCoverage.getRowCategories()[i]));
 
-			sb.append("]");
-		}
-
-		if (contentCoverage.getPersonas() != null) {
-			if (sb.length() > 1) {
-				sb.append(", ");
-			}
-
-			sb.append("\"personas\": ");
-
-			sb.append("[");
-
-			for (int i = 0; i < contentCoverage.getPersonas().length; i++) {
-				sb.append(String.valueOf(contentCoverage.getPersonas()[i]));
-
-				if ((i + 1) < contentCoverage.getPersonas().length) {
+				if ((i + 1) < contentCoverage.getRowCategories().length) {
 					sb.append(", ");
 				}
 			}
@@ -153,6 +159,15 @@ public class ContentCoverageSerDes {
 				"assetCount", String.valueOf(contentCoverage.getAssetCount()));
 		}
 
+		if (contentCoverage.getColumnCategories() == null) {
+			map.put("columnCategories", null);
+		}
+		else {
+			map.put(
+				"columnCategories",
+				String.valueOf(contentCoverage.getColumnCategories()));
+		}
+
 		if (contentCoverage.getContentCoverageEntries() == null) {
 			map.put("contentCoverageEntries", null);
 		}
@@ -162,20 +177,13 @@ public class ContentCoverageSerDes {
 				String.valueOf(contentCoverage.getContentCoverageEntries()));
 		}
 
-		if (contentCoverage.getFunnelStages() == null) {
-			map.put("funnelStages", null);
+		if (contentCoverage.getRowCategories() == null) {
+			map.put("rowCategories", null);
 		}
 		else {
 			map.put(
-				"funnelStages",
-				String.valueOf(contentCoverage.getFunnelStages()));
-		}
-
-		if (contentCoverage.getPersonas() == null) {
-			map.put("personas", null);
-		}
-		else {
-			map.put("personas", String.valueOf(contentCoverage.getPersonas()));
+				"rowCategories",
+				String.valueOf(contentCoverage.getRowCategories()));
 		}
 
 		return map;
@@ -199,15 +207,15 @@ public class ContentCoverageSerDes {
 			if (Objects.equals(jsonParserFieldName, "assetCount")) {
 				return false;
 			}
+			else if (Objects.equals(jsonParserFieldName, "columnCategories")) {
+				return false;
+			}
 			else if (Objects.equals(
 						jsonParserFieldName, "contentCoverageEntries")) {
 
 				return false;
 			}
-			else if (Objects.equals(jsonParserFieldName, "funnelStages")) {
-				return false;
-			}
-			else if (Objects.equals(jsonParserFieldName, "personas")) {
+			else if (Objects.equals(jsonParserFieldName, "rowCategories")) {
 				return false;
 			}
 
@@ -223,6 +231,22 @@ public class ContentCoverageSerDes {
 				if (jsonParserFieldValue != null) {
 					contentCoverage.setAssetCount(
 						Long.valueOf((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "columnCategories")) {
+				if (jsonParserFieldValue != null) {
+					Object[] jsonParserFieldValues =
+						(Object[])jsonParserFieldValue;
+
+					ColumnCategory[] columnCategoriesArray =
+						new ColumnCategory[jsonParserFieldValues.length];
+
+					for (int i = 0; i < columnCategoriesArray.length; i++) {
+						columnCategoriesArray[i] = ColumnCategorySerDes.toDTO(
+							(String)jsonParserFieldValues[i]);
+					}
+
+					contentCoverage.setColumnCategories(columnCategoriesArray);
 				}
 			}
 			else if (Objects.equals(
@@ -247,36 +271,20 @@ public class ContentCoverageSerDes {
 						contentCoverageEntriesArray);
 				}
 			}
-			else if (Objects.equals(jsonParserFieldName, "funnelStages")) {
+			else if (Objects.equals(jsonParserFieldName, "rowCategories")) {
 				if (jsonParserFieldValue != null) {
 					Object[] jsonParserFieldValues =
 						(Object[])jsonParserFieldValue;
 
-					FunnelStage[] funnelStagesArray =
-						new FunnelStage[jsonParserFieldValues.length];
+					RowCategory[] rowCategoriesArray =
+						new RowCategory[jsonParserFieldValues.length];
 
-					for (int i = 0; i < funnelStagesArray.length; i++) {
-						funnelStagesArray[i] = FunnelStageSerDes.toDTO(
+					for (int i = 0; i < rowCategoriesArray.length; i++) {
+						rowCategoriesArray[i] = RowCategorySerDes.toDTO(
 							(String)jsonParserFieldValues[i]);
 					}
 
-					contentCoverage.setFunnelStages(funnelStagesArray);
-				}
-			}
-			else if (Objects.equals(jsonParserFieldName, "personas")) {
-				if (jsonParserFieldValue != null) {
-					Object[] jsonParserFieldValues =
-						(Object[])jsonParserFieldValue;
-
-					Persona[] personasArray =
-						new Persona[jsonParserFieldValues.length];
-
-					for (int i = 0; i < personasArray.length; i++) {
-						personasArray[i] = PersonaSerDes.toDTO(
-							(String)jsonParserFieldValues[i]);
-					}
-
-					contentCoverage.setPersonas(personasArray);
+					contentCoverage.setRowCategories(rowCategoriesArray);
 				}
 			}
 		}
@@ -366,4 +374,4 @@ public class ContentCoverageSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1669421288
+// LIFERAY-REST-BUILDER-HASH:-2074362040

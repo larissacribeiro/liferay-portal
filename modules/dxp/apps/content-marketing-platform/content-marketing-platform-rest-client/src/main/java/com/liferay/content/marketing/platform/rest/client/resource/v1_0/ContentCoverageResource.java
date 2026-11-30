@@ -31,11 +31,12 @@ public interface ContentCoverageResource {
 		return new Builder();
 	}
 
-	public ContentCoverage getProjectContentCoverage(Long projectId)
+	public ContentCoverage getProjectContentCoverage(
+			Long projectId, Long columnVocabularyId, Long rowVocabularyId)
 		throws Exception;
 
 	public HttpInvoker.HttpResponse getProjectContentCoverageHttpResponse(
-			Long projectId)
+			Long projectId, Long columnVocabularyId, Long rowVocabularyId)
 		throws Exception;
 
 	public static class Builder {
@@ -147,11 +148,13 @@ public interface ContentCoverageResource {
 	public static class ContentCoverageResourceImpl
 		implements ContentCoverageResource {
 
-		public ContentCoverage getProjectContentCoverage(Long projectId)
+		public ContentCoverage getProjectContentCoverage(
+				Long projectId, Long columnVocabularyId, Long rowVocabularyId)
 			throws Exception {
 
 			HttpInvoker.HttpResponse httpResponse =
-				getProjectContentCoverageHttpResponse(projectId);
+				getProjectContentCoverageHttpResponse(
+					projectId, columnVocabularyId, rowVocabularyId);
 
 			String content = httpResponse.getContent();
 
@@ -214,7 +217,7 @@ public interface ContentCoverageResource {
 		}
 
 		public HttpInvoker.HttpResponse getProjectContentCoverageHttpResponse(
-				Long projectId)
+				Long projectId, Long columnVocabularyId, Long rowVocabularyId)
 			throws Exception {
 
 			HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
@@ -237,6 +240,16 @@ public interface ContentCoverageResource {
 			}
 
 			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
+			if (columnVocabularyId != null) {
+				httpInvoker.parameter(
+					"columnVocabularyId", String.valueOf(columnVocabularyId));
+			}
+
+			if (rowVocabularyId != null) {
+				httpInvoker.parameter(
+					"rowVocabularyId", String.valueOf(rowVocabularyId));
+			}
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -265,4 +278,4 @@ public interface ContentCoverageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:275737088
+// LIFERAY-REST-BUILDER-HASH:410548644

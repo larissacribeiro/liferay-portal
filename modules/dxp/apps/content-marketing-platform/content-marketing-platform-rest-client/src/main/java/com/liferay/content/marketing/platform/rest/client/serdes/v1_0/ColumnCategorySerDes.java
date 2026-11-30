@@ -5,7 +5,7 @@
 
 package com.liferay.content.marketing.platform.rest.client.serdes.v1_0;
 
-import com.liferay.content.marketing.platform.rest.client.dto.v1_0.FunnelStage;
+import com.liferay.content.marketing.platform.rest.client.dto.v1_0.ColumnCategory;
 import com.liferay.content.marketing.platform.rest.client.json.BaseJSONParser;
 
 import jakarta.annotation.Generated;
@@ -22,24 +22,24 @@ import java.util.TreeMap;
  * @generated
  */
 @Generated("")
-public class FunnelStageSerDes {
+public class ColumnCategorySerDes {
 
-	public static FunnelStage toDTO(String json) {
-		FunnelStageJSONParser funnelStageJSONParser =
-			new FunnelStageJSONParser();
+	public static ColumnCategory toDTO(String json) {
+		ColumnCategoryJSONParser columnCategoryJSONParser =
+			new ColumnCategoryJSONParser();
 
-		return funnelStageJSONParser.parseToDTO(json);
+		return columnCategoryJSONParser.parseToDTO(json);
 	}
 
-	public static FunnelStage[] toDTOs(String json) {
-		FunnelStageJSONParser funnelStageJSONParser =
-			new FunnelStageJSONParser();
+	public static ColumnCategory[] toDTOs(String json) {
+		ColumnCategoryJSONParser columnCategoryJSONParser =
+			new ColumnCategoryJSONParser();
 
-		return funnelStageJSONParser.parseToDTOs(json);
+		return columnCategoryJSONParser.parseToDTOs(json);
 	}
 
-	public static String toJSON(FunnelStage funnelStage) {
-		if (funnelStage == null) {
+	public static String toJSON(ColumnCategory columnCategory) {
+		if (columnCategory == null) {
 			return "null";
 		}
 
@@ -47,7 +47,7 @@ public class FunnelStageSerDes {
 
 		sb.append("{");
 
-		if (funnelStage.getDescription() != null) {
+		if (columnCategory.getDescription() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
@@ -56,12 +56,12 @@ public class FunnelStageSerDes {
 
 			sb.append("\"");
 
-			sb.append(_escape(funnelStage.getDescription()));
+			sb.append(_escape(columnCategory.getDescription()));
 
 			sb.append("\"");
 		}
 
-		if (funnelStage.getExternalReferenceCode() != null) {
+		if (columnCategory.getExternalReferenceCode() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
@@ -70,22 +70,22 @@ public class FunnelStageSerDes {
 
 			sb.append("\"");
 
-			sb.append(_escape(funnelStage.getExternalReferenceCode()));
+			sb.append(_escape(columnCategory.getExternalReferenceCode()));
 
 			sb.append("\"");
 		}
 
-		if (funnelStage.getId() != null) {
+		if (columnCategory.getId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
 			sb.append("\"id\": ");
 
-			sb.append(funnelStage.getId());
+			sb.append(columnCategory.getId());
 		}
 
-		if (funnelStage.getName() != null) {
+		if (columnCategory.getName() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
@@ -94,7 +94,7 @@ public class FunnelStageSerDes {
 
 			sb.append("\"");
 
-			sb.append(_escape(funnelStage.getName()));
+			sb.append(_escape(columnCategory.getName()));
 
 			sb.append("\"");
 		}
@@ -105,64 +105,64 @@ public class FunnelStageSerDes {
 	}
 
 	public static Map<String, Object> toMap(String json) {
-		FunnelStageJSONParser funnelStageJSONParser =
-			new FunnelStageJSONParser();
+		ColumnCategoryJSONParser columnCategoryJSONParser =
+			new ColumnCategoryJSONParser();
 
-		return funnelStageJSONParser.parseToMap(json);
+		return columnCategoryJSONParser.parseToMap(json);
 	}
 
-	public static Map<String, String> toMap(FunnelStage funnelStage) {
-		if (funnelStage == null) {
+	public static Map<String, String> toMap(ColumnCategory columnCategory) {
+		if (columnCategory == null) {
 			return null;
 		}
 
 		Map<String, String> map = new TreeMap<>();
 
-		if (funnelStage.getDescription() == null) {
+		if (columnCategory.getDescription() == null) {
 			map.put("description", null);
 		}
 		else {
 			map.put(
-				"description", String.valueOf(funnelStage.getDescription()));
+				"description", String.valueOf(columnCategory.getDescription()));
 		}
 
-		if (funnelStage.getExternalReferenceCode() == null) {
+		if (columnCategory.getExternalReferenceCode() == null) {
 			map.put("externalReferenceCode", null);
 		}
 		else {
 			map.put(
 				"externalReferenceCode",
-				String.valueOf(funnelStage.getExternalReferenceCode()));
+				String.valueOf(columnCategory.getExternalReferenceCode()));
 		}
 
-		if (funnelStage.getId() == null) {
+		if (columnCategory.getId() == null) {
 			map.put("id", null);
 		}
 		else {
-			map.put("id", String.valueOf(funnelStage.getId()));
+			map.put("id", String.valueOf(columnCategory.getId()));
 		}
 
-		if (funnelStage.getName() == null) {
+		if (columnCategory.getName() == null) {
 			map.put("name", null);
 		}
 		else {
-			map.put("name", String.valueOf(funnelStage.getName()));
+			map.put("name", String.valueOf(columnCategory.getName()));
 		}
 
 		return map;
 	}
 
-	public static class FunnelStageJSONParser
-		extends BaseJSONParser<FunnelStage> {
+	public static class ColumnCategoryJSONParser
+		extends BaseJSONParser<ColumnCategory> {
 
 		@Override
-		protected FunnelStage createDTO() {
-			return new FunnelStage();
+		protected ColumnCategory createDTO() {
+			return new ColumnCategory();
 		}
 
 		@Override
-		protected FunnelStage[] createDTOArray(int size) {
-			return new FunnelStage[size];
+		protected ColumnCategory[] createDTOArray(int size) {
+			return new ColumnCategory[size];
 		}
 
 		@Override
@@ -187,31 +187,31 @@ public class FunnelStageSerDes {
 
 		@Override
 		protected void setField(
-			FunnelStage funnelStage, String jsonParserFieldName,
+			ColumnCategory columnCategory, String jsonParserFieldName,
 			Object jsonParserFieldValue) {
 
 			if (Objects.equals(jsonParserFieldName, "description")) {
 				if (jsonParserFieldValue != null) {
-					funnelStage.setDescription((String)jsonParserFieldValue);
+					columnCategory.setDescription((String)jsonParserFieldValue);
 				}
 			}
 			else if (Objects.equals(
 						jsonParserFieldName, "externalReferenceCode")) {
 
 				if (jsonParserFieldValue != null) {
-					funnelStage.setExternalReferenceCode(
+					columnCategory.setExternalReferenceCode(
 						(String)jsonParserFieldValue);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "id")) {
 				if (jsonParserFieldValue != null) {
-					funnelStage.setId(
+					columnCategory.setId(
 						Long.valueOf((String)jsonParserFieldValue));
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "name")) {
 				if (jsonParserFieldValue != null) {
-					funnelStage.setName((String)jsonParserFieldValue);
+					columnCategory.setName((String)jsonParserFieldValue);
 				}
 			}
 		}
@@ -301,4 +301,4 @@ public class FunnelStageSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-88320331
+// LIFERAY-REST-BUILDER-HASH:2061131221

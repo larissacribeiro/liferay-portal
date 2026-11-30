@@ -36,17 +36,17 @@ import java.util.function.Supplier;
  * @generated
  */
 @Generated("")
-@GraphQLName("FunnelStage")
+@GraphQLName("RowCategory")
 @JsonFilter("Liferay.Vulcan")
-@XmlRootElement(name = "FunnelStage")
-public class FunnelStage implements Serializable {
+@XmlRootElement(name = "RowCategory")
+public class RowCategory implements Serializable {
 
-	public static FunnelStage toDTO(String json) {
-		return ObjectMapperUtil.readValue(FunnelStage.class, json);
+	public static RowCategory toDTO(String json) {
+		return ObjectMapperUtil.readValue(RowCategory.class, json);
 	}
 
-	public static FunnelStage unsafeToDTO(String json) {
-		return ObjectMapperUtil.unsafeReadValue(FunnelStage.class, json);
+	public static RowCategory unsafeToDTO(String json) {
+		return ObjectMapperUtil.unsafeReadValue(RowCategory.class, json);
 	}
 
 	@io.swagger.v3.oas.annotations.media.Schema
@@ -215,13 +215,13 @@ public class FunnelStage implements Serializable {
 			return true;
 		}
 
-		if (!(object instanceof FunnelStage)) {
+		if (!(object instanceof RowCategory)) {
 			return false;
 		}
 
-		FunnelStage funnelStage = (FunnelStage)object;
+		RowCategory rowCategory = (RowCategory)object;
 
-		return Objects.equals(toString(), funnelStage.toString());
+		return Objects.equals(toString(), rowCategory.toString());
 	}
 
 	@Override
@@ -303,7 +303,7 @@ public class FunnelStage implements Serializable {
 
 	@io.swagger.v3.oas.annotations.media.Schema(
 		accessMode = io.swagger.v3.oas.annotations.media.Schema.AccessMode.READ_ONLY,
-		defaultValue = "com.liferay.content.marketing.platform.rest.dto.v1_0.FunnelStage",
+		defaultValue = "com.liferay.content.marketing.platform.rest.dto.v1_0.RowCategory",
 		name = "x-class-name"
 	)
 	public String xClassName;
@@ -418,4 +418,4 @@ public class FunnelStage implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-797812011
+// LIFERAY-REST-BUILDER-HASH:722715973

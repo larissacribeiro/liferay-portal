@@ -36,17 +36,17 @@ import java.util.function.Supplier;
  * @generated
  */
 @Generated("")
-@GraphQLName("Persona")
+@GraphQLName("ColumnCategory")
 @JsonFilter("Liferay.Vulcan")
-@XmlRootElement(name = "Persona")
-public class Persona implements Serializable {
+@XmlRootElement(name = "ColumnCategory")
+public class ColumnCategory implements Serializable {
 
-	public static Persona toDTO(String json) {
-		return ObjectMapperUtil.readValue(Persona.class, json);
+	public static ColumnCategory toDTO(String json) {
+		return ObjectMapperUtil.readValue(ColumnCategory.class, json);
 	}
 
-	public static Persona unsafeToDTO(String json) {
-		return ObjectMapperUtil.unsafeReadValue(Persona.class, json);
+	public static ColumnCategory unsafeToDTO(String json) {
+		return ObjectMapperUtil.unsafeReadValue(ColumnCategory.class, json);
 	}
 
 	@io.swagger.v3.oas.annotations.media.Schema
@@ -215,13 +215,13 @@ public class Persona implements Serializable {
 			return true;
 		}
 
-		if (!(object instanceof Persona)) {
+		if (!(object instanceof ColumnCategory)) {
 			return false;
 		}
 
-		Persona persona = (Persona)object;
+		ColumnCategory columnCategory = (ColumnCategory)object;
 
-		return Objects.equals(toString(), persona.toString());
+		return Objects.equals(toString(), columnCategory.toString());
 	}
 
 	@Override
@@ -303,7 +303,7 @@ public class Persona implements Serializable {
 
 	@io.swagger.v3.oas.annotations.media.Schema(
 		accessMode = io.swagger.v3.oas.annotations.media.Schema.AccessMode.READ_ONLY,
-		defaultValue = "com.liferay.content.marketing.platform.rest.dto.v1_0.Persona",
+		defaultValue = "com.liferay.content.marketing.platform.rest.dto.v1_0.ColumnCategory",
 		name = "x-class-name"
 	)
 	public String xClassName;
@@ -418,4 +418,4 @@ public class Persona implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-665128399
+// LIFERAY-REST-BUILDER-HASH:1597276991

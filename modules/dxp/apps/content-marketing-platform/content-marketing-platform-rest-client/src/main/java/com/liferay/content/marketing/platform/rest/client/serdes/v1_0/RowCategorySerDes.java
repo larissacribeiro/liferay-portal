@@ -5,7 +5,7 @@
 
 package com.liferay.content.marketing.platform.rest.client.serdes.v1_0;
 
-import com.liferay.content.marketing.platform.rest.client.dto.v1_0.Persona;
+import com.liferay.content.marketing.platform.rest.client.dto.v1_0.RowCategory;
 import com.liferay.content.marketing.platform.rest.client.json.BaseJSONParser;
 
 import jakarta.annotation.Generated;
@@ -22,22 +22,24 @@ import java.util.TreeMap;
  * @generated
  */
 @Generated("")
-public class PersonaSerDes {
+public class RowCategorySerDes {
 
-	public static Persona toDTO(String json) {
-		PersonaJSONParser personaJSONParser = new PersonaJSONParser();
+	public static RowCategory toDTO(String json) {
+		RowCategoryJSONParser rowCategoryJSONParser =
+			new RowCategoryJSONParser();
 
-		return personaJSONParser.parseToDTO(json);
+		return rowCategoryJSONParser.parseToDTO(json);
 	}
 
-	public static Persona[] toDTOs(String json) {
-		PersonaJSONParser personaJSONParser = new PersonaJSONParser();
+	public static RowCategory[] toDTOs(String json) {
+		RowCategoryJSONParser rowCategoryJSONParser =
+			new RowCategoryJSONParser();
 
-		return personaJSONParser.parseToDTOs(json);
+		return rowCategoryJSONParser.parseToDTOs(json);
 	}
 
-	public static String toJSON(Persona persona) {
-		if (persona == null) {
+	public static String toJSON(RowCategory rowCategory) {
+		if (rowCategory == null) {
 			return "null";
 		}
 
@@ -45,7 +47,7 @@ public class PersonaSerDes {
 
 		sb.append("{");
 
-		if (persona.getDescription() != null) {
+		if (rowCategory.getDescription() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
@@ -54,12 +56,12 @@ public class PersonaSerDes {
 
 			sb.append("\"");
 
-			sb.append(_escape(persona.getDescription()));
+			sb.append(_escape(rowCategory.getDescription()));
 
 			sb.append("\"");
 		}
 
-		if (persona.getExternalReferenceCode() != null) {
+		if (rowCategory.getExternalReferenceCode() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
@@ -68,22 +70,22 @@ public class PersonaSerDes {
 
 			sb.append("\"");
 
-			sb.append(_escape(persona.getExternalReferenceCode()));
+			sb.append(_escape(rowCategory.getExternalReferenceCode()));
 
 			sb.append("\"");
 		}
 
-		if (persona.getId() != null) {
+		if (rowCategory.getId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
 			sb.append("\"id\": ");
 
-			sb.append(persona.getId());
+			sb.append(rowCategory.getId());
 		}
 
-		if (persona.getName() != null) {
+		if (rowCategory.getName() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
@@ -92,7 +94,7 @@ public class PersonaSerDes {
 
 			sb.append("\"");
 
-			sb.append(_escape(persona.getName()));
+			sb.append(_escape(rowCategory.getName()));
 
 			sb.append("\"");
 		}
@@ -103,61 +105,64 @@ public class PersonaSerDes {
 	}
 
 	public static Map<String, Object> toMap(String json) {
-		PersonaJSONParser personaJSONParser = new PersonaJSONParser();
+		RowCategoryJSONParser rowCategoryJSONParser =
+			new RowCategoryJSONParser();
 
-		return personaJSONParser.parseToMap(json);
+		return rowCategoryJSONParser.parseToMap(json);
 	}
 
-	public static Map<String, String> toMap(Persona persona) {
-		if (persona == null) {
+	public static Map<String, String> toMap(RowCategory rowCategory) {
+		if (rowCategory == null) {
 			return null;
 		}
 
 		Map<String, String> map = new TreeMap<>();
 
-		if (persona.getDescription() == null) {
+		if (rowCategory.getDescription() == null) {
 			map.put("description", null);
 		}
 		else {
-			map.put("description", String.valueOf(persona.getDescription()));
+			map.put(
+				"description", String.valueOf(rowCategory.getDescription()));
 		}
 
-		if (persona.getExternalReferenceCode() == null) {
+		if (rowCategory.getExternalReferenceCode() == null) {
 			map.put("externalReferenceCode", null);
 		}
 		else {
 			map.put(
 				"externalReferenceCode",
-				String.valueOf(persona.getExternalReferenceCode()));
+				String.valueOf(rowCategory.getExternalReferenceCode()));
 		}
 
-		if (persona.getId() == null) {
+		if (rowCategory.getId() == null) {
 			map.put("id", null);
 		}
 		else {
-			map.put("id", String.valueOf(persona.getId()));
+			map.put("id", String.valueOf(rowCategory.getId()));
 		}
 
-		if (persona.getName() == null) {
+		if (rowCategory.getName() == null) {
 			map.put("name", null);
 		}
 		else {
-			map.put("name", String.valueOf(persona.getName()));
+			map.put("name", String.valueOf(rowCategory.getName()));
 		}
 
 		return map;
 	}
 
-	public static class PersonaJSONParser extends BaseJSONParser<Persona> {
+	public static class RowCategoryJSONParser
+		extends BaseJSONParser<RowCategory> {
 
 		@Override
-		protected Persona createDTO() {
-			return new Persona();
+		protected RowCategory createDTO() {
+			return new RowCategory();
 		}
 
 		@Override
-		protected Persona[] createDTOArray(int size) {
-			return new Persona[size];
+		protected RowCategory[] createDTOArray(int size) {
+			return new RowCategory[size];
 		}
 
 		@Override
@@ -182,30 +187,31 @@ public class PersonaSerDes {
 
 		@Override
 		protected void setField(
-			Persona persona, String jsonParserFieldName,
+			RowCategory rowCategory, String jsonParserFieldName,
 			Object jsonParserFieldValue) {
 
 			if (Objects.equals(jsonParserFieldName, "description")) {
 				if (jsonParserFieldValue != null) {
-					persona.setDescription((String)jsonParserFieldValue);
+					rowCategory.setDescription((String)jsonParserFieldValue);
 				}
 			}
 			else if (Objects.equals(
 						jsonParserFieldName, "externalReferenceCode")) {
 
 				if (jsonParserFieldValue != null) {
-					persona.setExternalReferenceCode(
+					rowCategory.setExternalReferenceCode(
 						(String)jsonParserFieldValue);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "id")) {
 				if (jsonParserFieldValue != null) {
-					persona.setId(Long.valueOf((String)jsonParserFieldValue));
+					rowCategory.setId(
+						Long.valueOf((String)jsonParserFieldValue));
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "name")) {
 				if (jsonParserFieldValue != null) {
-					persona.setName((String)jsonParserFieldValue);
+					rowCategory.setName((String)jsonParserFieldValue);
 				}
 			}
 		}
@@ -295,4 +301,4 @@ public class PersonaSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:548455445
+// LIFERAY-REST-BUILDER-HASH:486357045

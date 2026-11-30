@@ -52,6 +52,14 @@ public abstract class BaseContentCoverageResourceImpl
 			@io.swagger.v3.oas.annotations.Parameter(
 				in = io.swagger.v3.oas.annotations.enums.ParameterIn.PATH,
 				name = "projectId", required = true
+			),
+			@io.swagger.v3.oas.annotations.Parameter(
+				in = io.swagger.v3.oas.annotations.enums.ParameterIn.QUERY,
+				name = "columnVocabularyId"
+			),
+			@io.swagger.v3.oas.annotations.Parameter(
+				in = io.swagger.v3.oas.annotations.enums.ParameterIn.QUERY,
+				name = "rowVocabularyId"
 			)
 		}
 	)
@@ -68,7 +76,13 @@ public abstract class BaseContentCoverageResourceImpl
 			@io.swagger.v3.oas.annotations.Parameter(hidden = true)
 			@jakarta.validation.constraints.NotNull
 			@jakarta.ws.rs.PathParam("projectId")
-			Long projectId)
+			Long projectId,
+			@io.swagger.v3.oas.annotations.Parameter(hidden = true)
+			@jakarta.ws.rs.QueryParam("columnVocabularyId")
+			Long columnVocabularyId,
+			@io.swagger.v3.oas.annotations.Parameter(hidden = true)
+			@jakarta.ws.rs.QueryParam("rowVocabularyId")
+			Long rowVocabularyId)
 		throws Exception {
 
 		return new ContentCoverage();
@@ -519,4 +533,4 @@ public abstract class BaseContentCoverageResourceImpl
 		LogFactoryUtil.getLog(BaseContentCoverageResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1261566294
+// LIFERAY-REST-BUILDER-HASH:-57878446

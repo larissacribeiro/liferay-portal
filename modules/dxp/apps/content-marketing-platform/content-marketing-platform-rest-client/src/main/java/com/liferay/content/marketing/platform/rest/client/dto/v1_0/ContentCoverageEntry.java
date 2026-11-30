@@ -46,47 +46,47 @@ public class ContentCoverageEntry implements Cloneable, Serializable {
 
 	protected Long assetCount;
 
-	public Long getFunnelStageId() {
-		return funnelStageId;
+	public Long getColumnCategoryId() {
+		return columnCategoryId;
 	}
 
-	public void setFunnelStageId(Long funnelStageId) {
-		this.funnelStageId = funnelStageId;
+	public void setColumnCategoryId(Long columnCategoryId) {
+		this.columnCategoryId = columnCategoryId;
 	}
 
-	public void setFunnelStageId(
-		UnsafeSupplier<Long, Exception> funnelStageIdUnsafeSupplier) {
+	public void setColumnCategoryId(
+		UnsafeSupplier<Long, Exception> columnCategoryIdUnsafeSupplier) {
 
 		try {
-			funnelStageId = funnelStageIdUnsafeSupplier.get();
+			columnCategoryId = columnCategoryIdUnsafeSupplier.get();
 		}
 		catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
-	protected Long funnelStageId;
+	protected Long columnCategoryId;
 
-	public Long getPersonaId() {
-		return personaId;
+	public Long getRowCategoryId() {
+		return rowCategoryId;
 	}
 
-	public void setPersonaId(Long personaId) {
-		this.personaId = personaId;
+	public void setRowCategoryId(Long rowCategoryId) {
+		this.rowCategoryId = rowCategoryId;
 	}
 
-	public void setPersonaId(
-		UnsafeSupplier<Long, Exception> personaIdUnsafeSupplier) {
+	public void setRowCategoryId(
+		UnsafeSupplier<Long, Exception> rowCategoryIdUnsafeSupplier) {
 
 		try {
-			personaId = personaIdUnsafeSupplier.get();
+			rowCategoryId = rowCategoryIdUnsafeSupplier.get();
 		}
 		catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
-	protected Long personaId;
+	protected Long rowCategoryId;
 
 	@Override
 	public ContentCoverageEntry clone() throws CloneNotSupportedException {
@@ -121,4 +121,4 @@ public class ContentCoverageEntry implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:179272599
+// LIFERAY-REST-BUILDER-HASH:-353211513

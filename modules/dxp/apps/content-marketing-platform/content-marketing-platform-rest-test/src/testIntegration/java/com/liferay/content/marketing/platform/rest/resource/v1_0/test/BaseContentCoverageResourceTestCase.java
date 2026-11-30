@@ -282,6 +282,14 @@ public abstract class BaseContentCoverageResourceTestCase {
 				continue;
 			}
 
+			if (Objects.equals("columnCategories", additionalAssertFieldName)) {
+				if (contentCoverage.getColumnCategories() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
+
 			if (Objects.equals(
 					"contentCoverageEntries", additionalAssertFieldName)) {
 
@@ -292,16 +300,8 @@ public abstract class BaseContentCoverageResourceTestCase {
 				continue;
 			}
 
-			if (Objects.equals("funnelStages", additionalAssertFieldName)) {
-				if (contentCoverage.getFunnelStages() == null) {
-					valid = false;
-				}
-
-				continue;
-			}
-
-			if (Objects.equals("personas", additionalAssertFieldName)) {
-				if (contentCoverage.getPersonas() == null) {
+			if (Objects.equals("rowCategories", additionalAssertFieldName)) {
+				if (contentCoverage.getRowCategories() == null) {
 					valid = false;
 				}
 
@@ -439,6 +439,17 @@ public abstract class BaseContentCoverageResourceTestCase {
 				continue;
 			}
 
+			if (Objects.equals("columnCategories", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						contentCoverage1.getColumnCategories(),
+						contentCoverage2.getColumnCategories())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
 			if (Objects.equals(
 					"contentCoverageEntries", additionalAssertFieldName)) {
 
@@ -452,21 +463,10 @@ public abstract class BaseContentCoverageResourceTestCase {
 				continue;
 			}
 
-			if (Objects.equals("funnelStages", additionalAssertFieldName)) {
+			if (Objects.equals("rowCategories", additionalAssertFieldName)) {
 				if (!Objects.deepEquals(
-						contentCoverage1.getFunnelStages(),
-						contentCoverage2.getFunnelStages())) {
-
-					return false;
-				}
-
-				continue;
-			}
-
-			if (Objects.equals("personas", additionalAssertFieldName)) {
-				if (!Objects.deepEquals(
-						contentCoverage1.getPersonas(),
-						contentCoverage2.getPersonas())) {
+						contentCoverage1.getRowCategories(),
+						contentCoverage2.getRowCategories())) {
 
 					return false;
 				}
@@ -587,17 +587,17 @@ public abstract class BaseContentCoverageResourceTestCase {
 				"Invalid entity field " + entityFieldName);
 		}
 
+		if (entityFieldName.equals("columnCategories")) {
+			throw new IllegalArgumentException(
+				"Invalid entity field " + entityFieldName);
+		}
+
 		if (entityFieldName.equals("contentCoverageEntries")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
 		}
 
-		if (entityFieldName.equals("funnelStages")) {
-			throw new IllegalArgumentException(
-				"Invalid entity field " + entityFieldName);
-		}
-
-		if (entityFieldName.equals("personas")) {
+		if (entityFieldName.equals("rowCategories")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
 		}
@@ -877,4 +877,4 @@ public abstract class BaseContentCoverageResourceTestCase {
 		ContentCoverageResource _contentCoverageResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1541630807
+// LIFERAY-REST-BUILDER-HASH:1516593927

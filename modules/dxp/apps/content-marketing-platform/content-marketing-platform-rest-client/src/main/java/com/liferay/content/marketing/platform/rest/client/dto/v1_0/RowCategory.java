@@ -6,7 +6,7 @@
 package com.liferay.content.marketing.platform.rest.client.dto.v1_0;
 
 import com.liferay.content.marketing.platform.rest.client.function.UnsafeSupplier;
-import com.liferay.content.marketing.platform.rest.client.serdes.v1_0.PersonaSerDes;
+import com.liferay.content.marketing.platform.rest.client.serdes.v1_0.RowCategorySerDes;
 
 import jakarta.annotation.Generated;
 
@@ -19,10 +19,10 @@ import java.util.Objects;
  * @generated
  */
 @Generated("")
-public class Persona implements Cloneable, Serializable {
+public class RowCategory implements Cloneable, Serializable {
 
-	public static Persona toDTO(String json) {
-		return PersonaSerDes.toDTO(json);
+	public static RowCategory toDTO(String json) {
+		return RowCategorySerDes.toDTO(json);
 	}
 
 	public String getDescription() {
@@ -106,8 +106,8 @@ public class Persona implements Cloneable, Serializable {
 	protected String name;
 
 	@Override
-	public Persona clone() throws CloneNotSupportedException {
-		return (Persona)super.clone();
+	public RowCategory clone() throws CloneNotSupportedException {
+		return (RowCategory)super.clone();
 	}
 
 	@Override
@@ -116,13 +116,13 @@ public class Persona implements Cloneable, Serializable {
 			return true;
 		}
 
-		if (!(object instanceof Persona)) {
+		if (!(object instanceof RowCategory)) {
 			return false;
 		}
 
-		Persona persona = (Persona)object;
+		RowCategory rowCategory = (RowCategory)object;
 
-		return Objects.equals(toString(), persona.toString());
+		return Objects.equals(toString(), rowCategory.toString());
 	}
 
 	@Override
@@ -133,8 +133,8 @@ public class Persona implements Cloneable, Serializable {
 	}
 
 	public String toString() {
-		return PersonaSerDes.toJSON(this);
+		return RowCategorySerDes.toJSON(this);
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:32481217
+// LIFERAY-REST-BUILDER-HASH:-308405027

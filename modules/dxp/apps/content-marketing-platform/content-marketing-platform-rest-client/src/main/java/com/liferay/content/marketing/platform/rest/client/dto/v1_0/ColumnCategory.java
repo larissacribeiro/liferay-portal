@@ -6,7 +6,7 @@
 package com.liferay.content.marketing.platform.rest.client.dto.v1_0;
 
 import com.liferay.content.marketing.platform.rest.client.function.UnsafeSupplier;
-import com.liferay.content.marketing.platform.rest.client.serdes.v1_0.FunnelStageSerDes;
+import com.liferay.content.marketing.platform.rest.client.serdes.v1_0.ColumnCategorySerDes;
 
 import jakarta.annotation.Generated;
 
@@ -19,10 +19,10 @@ import java.util.Objects;
  * @generated
  */
 @Generated("")
-public class FunnelStage implements Cloneable, Serializable {
+public class ColumnCategory implements Cloneable, Serializable {
 
-	public static FunnelStage toDTO(String json) {
-		return FunnelStageSerDes.toDTO(json);
+	public static ColumnCategory toDTO(String json) {
+		return ColumnCategorySerDes.toDTO(json);
 	}
 
 	public String getDescription() {
@@ -106,8 +106,8 @@ public class FunnelStage implements Cloneable, Serializable {
 	protected String name;
 
 	@Override
-	public FunnelStage clone() throws CloneNotSupportedException {
-		return (FunnelStage)super.clone();
+	public ColumnCategory clone() throws CloneNotSupportedException {
+		return (ColumnCategory)super.clone();
 	}
 
 	@Override
@@ -116,13 +116,13 @@ public class FunnelStage implements Cloneable, Serializable {
 			return true;
 		}
 
-		if (!(object instanceof FunnelStage)) {
+		if (!(object instanceof ColumnCategory)) {
 			return false;
 		}
 
-		FunnelStage funnelStage = (FunnelStage)object;
+		ColumnCategory columnCategory = (ColumnCategory)object;
 
-		return Objects.equals(toString(), funnelStage.toString());
+		return Objects.equals(toString(), columnCategory.toString());
 	}
 
 	@Override
@@ -133,8 +133,8 @@ public class FunnelStage implements Cloneable, Serializable {
 	}
 
 	public String toString() {
-		return FunnelStageSerDes.toJSON(this);
+		return ColumnCategorySerDes.toJSON(this);
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:237062413
+// LIFERAY-REST-BUILDER-HASH:1795862461

@@ -43,7 +43,8 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface ContentCoverageResource {
 
-	public ContentCoverage getProjectContentCoverage(Long projectId)
+	public ContentCoverage getProjectContentCoverage(
+			Long projectId, Long columnVocabularyId, Long rowVocabularyId)
 		throws Exception;
 
 	public default void setContextAcceptLanguage(
@@ -134,4 +135,4 @@ public interface ContentCoverageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-192012378
+// LIFERAY-REST-BUILDER-HASH:1866182940

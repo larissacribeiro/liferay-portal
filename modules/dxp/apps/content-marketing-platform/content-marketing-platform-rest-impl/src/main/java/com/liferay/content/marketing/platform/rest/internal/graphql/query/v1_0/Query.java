@@ -89,18 +89,21 @@ public class Query {
 	/**
 	 * Invoke this method with the command line:
 	 *
-	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {projectContentCoverage(projectId: ___){assetCount, contentCoverageEntries, funnelStages, personas}}"}' -u 'test@liferay.com:test'
+	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {projectContentCoverage(columnVocabularyId: ___, projectId: ___, rowVocabularyId: ___){assetCount, columnCategories, contentCoverageEntries, rowCategories}}"}' -u 'test@liferay.com:test'
 	 */
 	@GraphQLField
 	public ContentCoverage projectContentCoverage(
-			@GraphQLName("projectId") Long projectId)
+			@GraphQLName("projectId") Long projectId,
+			@GraphQLName("columnVocabularyId") Long columnVocabularyId,
+			@GraphQLName("rowVocabularyId") Long rowVocabularyId)
 		throws Exception {
 
 		return _applyComponentServiceObjects(
 			_contentCoverageResourceComponentServiceObjects,
 			this::_populateResourceContext,
 			contentCoverageResource ->
-				contentCoverageResource.getProjectContentCoverage(projectId));
+				contentCoverageResource.getProjectContentCoverage(
+					projectId, columnVocabularyId, rowVocabularyId));
 	}
 
 	/**
@@ -520,4 +523,4 @@ public class Query {
 	private com.liferay.portal.kernel.model.User _user;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-908109629
+// LIFERAY-REST-BUILDER-HASH:1989431805

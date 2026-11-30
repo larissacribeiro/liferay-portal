@@ -57,24 +57,24 @@ public class ContentCoverageEntrySerDes {
 			sb.append(contentCoverageEntry.getAssetCount());
 		}
 
-		if (contentCoverageEntry.getFunnelStageId() != null) {
+		if (contentCoverageEntry.getColumnCategoryId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
-			sb.append("\"funnelStageId\": ");
+			sb.append("\"columnCategoryId\": ");
 
-			sb.append(contentCoverageEntry.getFunnelStageId());
+			sb.append(contentCoverageEntry.getColumnCategoryId());
 		}
 
-		if (contentCoverageEntry.getPersonaId() != null) {
+		if (contentCoverageEntry.getRowCategoryId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
-			sb.append("\"personaId\": ");
+			sb.append("\"rowCategoryId\": ");
 
-			sb.append(contentCoverageEntry.getPersonaId());
+			sb.append(contentCoverageEntry.getRowCategoryId());
 		}
 
 		sb.append("}");
@@ -107,22 +107,22 @@ public class ContentCoverageEntrySerDes {
 				String.valueOf(contentCoverageEntry.getAssetCount()));
 		}
 
-		if (contentCoverageEntry.getFunnelStageId() == null) {
-			map.put("funnelStageId", null);
+		if (contentCoverageEntry.getColumnCategoryId() == null) {
+			map.put("columnCategoryId", null);
 		}
 		else {
 			map.put(
-				"funnelStageId",
-				String.valueOf(contentCoverageEntry.getFunnelStageId()));
+				"columnCategoryId",
+				String.valueOf(contentCoverageEntry.getColumnCategoryId()));
 		}
 
-		if (contentCoverageEntry.getPersonaId() == null) {
-			map.put("personaId", null);
+		if (contentCoverageEntry.getRowCategoryId() == null) {
+			map.put("rowCategoryId", null);
 		}
 		else {
 			map.put(
-				"personaId",
-				String.valueOf(contentCoverageEntry.getPersonaId()));
+				"rowCategoryId",
+				String.valueOf(contentCoverageEntry.getRowCategoryId()));
 		}
 
 		return map;
@@ -146,10 +146,10 @@ public class ContentCoverageEntrySerDes {
 			if (Objects.equals(jsonParserFieldName, "assetCount")) {
 				return false;
 			}
-			else if (Objects.equals(jsonParserFieldName, "funnelStageId")) {
+			else if (Objects.equals(jsonParserFieldName, "columnCategoryId")) {
 				return false;
 			}
-			else if (Objects.equals(jsonParserFieldName, "personaId")) {
+			else if (Objects.equals(jsonParserFieldName, "rowCategoryId")) {
 				return false;
 			}
 
@@ -167,15 +167,15 @@ public class ContentCoverageEntrySerDes {
 						Long.valueOf((String)jsonParserFieldValue));
 				}
 			}
-			else if (Objects.equals(jsonParserFieldName, "funnelStageId")) {
+			else if (Objects.equals(jsonParserFieldName, "columnCategoryId")) {
 				if (jsonParserFieldValue != null) {
-					contentCoverageEntry.setFunnelStageId(
+					contentCoverageEntry.setColumnCategoryId(
 						Long.valueOf((String)jsonParserFieldValue));
 				}
 			}
-			else if (Objects.equals(jsonParserFieldName, "personaId")) {
+			else if (Objects.equals(jsonParserFieldName, "rowCategoryId")) {
 				if (jsonParserFieldValue != null) {
-					contentCoverageEntry.setPersonaId(
+					contentCoverageEntry.setRowCategoryId(
 						Long.valueOf((String)jsonParserFieldValue));
 				}
 			}
@@ -266,4 +266,4 @@ public class ContentCoverageEntrySerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-73488782
+// LIFERAY-REST-BUILDER-HASH:561662574

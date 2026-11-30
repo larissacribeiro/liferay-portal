@@ -92,29 +92,29 @@ public class ContentCoverageEntry implements Serializable {
 	private Supplier<Long> _assetCountSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema
-	public Long getFunnelStageId() {
-		if (_funnelStageIdSupplier != null) {
-			funnelStageId = _funnelStageIdSupplier.get();
+	public Long getColumnCategoryId() {
+		if (_columnCategoryIdSupplier != null) {
+			columnCategoryId = _columnCategoryIdSupplier.get();
 
-			_funnelStageIdSupplier = null;
+			_columnCategoryIdSupplier = null;
 		}
 
-		return funnelStageId;
+		return columnCategoryId;
 	}
 
-	public void setFunnelStageId(Long funnelStageId) {
-		this.funnelStageId = funnelStageId;
+	public void setColumnCategoryId(Long columnCategoryId) {
+		this.columnCategoryId = columnCategoryId;
 
-		_funnelStageIdSupplier = null;
+		_columnCategoryIdSupplier = null;
 	}
 
 	@JsonIgnore
-	public void setFunnelStageId(
-		UnsafeSupplier<Long, Exception> funnelStageIdUnsafeSupplier) {
+	public void setColumnCategoryId(
+		UnsafeSupplier<Long, Exception> columnCategoryIdUnsafeSupplier) {
 
-		_funnelStageIdSupplier = () -> {
+		_columnCategoryIdSupplier = () -> {
 			try {
-				return funnelStageIdUnsafeSupplier.get();
+				return columnCategoryIdUnsafeSupplier.get();
 			}
 			catch (RuntimeException runtimeException) {
 				throw runtimeException;
@@ -127,35 +127,35 @@ public class ContentCoverageEntry implements Serializable {
 
 	@GraphQLField
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
-	protected Long funnelStageId;
+	protected Long columnCategoryId;
 
 	@JsonIgnore
-	private Supplier<Long> _funnelStageIdSupplier;
+	private Supplier<Long> _columnCategoryIdSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema
-	public Long getPersonaId() {
-		if (_personaIdSupplier != null) {
-			personaId = _personaIdSupplier.get();
+	public Long getRowCategoryId() {
+		if (_rowCategoryIdSupplier != null) {
+			rowCategoryId = _rowCategoryIdSupplier.get();
 
-			_personaIdSupplier = null;
+			_rowCategoryIdSupplier = null;
 		}
 
-		return personaId;
+		return rowCategoryId;
 	}
 
-	public void setPersonaId(Long personaId) {
-		this.personaId = personaId;
+	public void setRowCategoryId(Long rowCategoryId) {
+		this.rowCategoryId = rowCategoryId;
 
-		_personaIdSupplier = null;
+		_rowCategoryIdSupplier = null;
 	}
 
 	@JsonIgnore
-	public void setPersonaId(
-		UnsafeSupplier<Long, Exception> personaIdUnsafeSupplier) {
+	public void setRowCategoryId(
+		UnsafeSupplier<Long, Exception> rowCategoryIdUnsafeSupplier) {
 
-		_personaIdSupplier = () -> {
+		_rowCategoryIdSupplier = () -> {
 			try {
-				return personaIdUnsafeSupplier.get();
+				return rowCategoryIdUnsafeSupplier.get();
 			}
 			catch (RuntimeException runtimeException) {
 				throw runtimeException;
@@ -168,10 +168,10 @@ public class ContentCoverageEntry implements Serializable {
 
 	@GraphQLField
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
-	protected Long personaId;
+	protected Long rowCategoryId;
 
 	@JsonIgnore
-	private Supplier<Long> _personaIdSupplier;
+	private Supplier<Long> _rowCategoryIdSupplier;
 
 	@Override
 	public boolean equals(Object object) {
@@ -213,28 +213,28 @@ public class ContentCoverageEntry implements Serializable {
 			sb.append(assetCount);
 		}
 
-		Long funnelStageId = getFunnelStageId();
+		Long columnCategoryId = getColumnCategoryId();
 
-		if (funnelStageId != null) {
+		if (columnCategoryId != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
-			sb.append("\"funnelStageId\": ");
+			sb.append("\"columnCategoryId\": ");
 
-			sb.append(funnelStageId);
+			sb.append(columnCategoryId);
 		}
 
-		Long personaId = getPersonaId();
+		Long rowCategoryId = getRowCategoryId();
 
-		if (personaId != null) {
+		if (rowCategoryId != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
-			sb.append("\"personaId\": ");
+			sb.append("\"rowCategoryId\": ");
 
-			sb.append(personaId);
+			sb.append(rowCategoryId);
 		}
 
 		sb.append("}");
@@ -359,4 +359,4 @@ public class ContentCoverageEntry implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-68909153
+// LIFERAY-REST-BUILDER-HASH:-726970105

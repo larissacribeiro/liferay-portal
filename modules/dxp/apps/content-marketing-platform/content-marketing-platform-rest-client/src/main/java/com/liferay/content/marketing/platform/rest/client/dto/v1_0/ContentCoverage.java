@@ -46,6 +46,28 @@ public class ContentCoverage implements Cloneable, Serializable {
 
 	protected Long assetCount;
 
+	public ColumnCategory[] getColumnCategories() {
+		return columnCategories;
+	}
+
+	public void setColumnCategories(ColumnCategory[] columnCategories) {
+		this.columnCategories = columnCategories;
+	}
+
+	public void setColumnCategories(
+		UnsafeSupplier<ColumnCategory[], Exception>
+			columnCategoriesUnsafeSupplier) {
+
+		try {
+			columnCategories = columnCategoriesUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected ColumnCategory[] columnCategories;
+
 	public ContentCoverageEntry[] getContentCoverageEntries() {
 		return contentCoverageEntries;
 	}
@@ -70,47 +92,26 @@ public class ContentCoverage implements Cloneable, Serializable {
 
 	protected ContentCoverageEntry[] contentCoverageEntries;
 
-	public FunnelStage[] getFunnelStages() {
-		return funnelStages;
+	public RowCategory[] getRowCategories() {
+		return rowCategories;
 	}
 
-	public void setFunnelStages(FunnelStage[] funnelStages) {
-		this.funnelStages = funnelStages;
+	public void setRowCategories(RowCategory[] rowCategories) {
+		this.rowCategories = rowCategories;
 	}
 
-	public void setFunnelStages(
-		UnsafeSupplier<FunnelStage[], Exception> funnelStagesUnsafeSupplier) {
+	public void setRowCategories(
+		UnsafeSupplier<RowCategory[], Exception> rowCategoriesUnsafeSupplier) {
 
 		try {
-			funnelStages = funnelStagesUnsafeSupplier.get();
+			rowCategories = rowCategoriesUnsafeSupplier.get();
 		}
 		catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
-	protected FunnelStage[] funnelStages;
-
-	public Persona[] getPersonas() {
-		return personas;
-	}
-
-	public void setPersonas(Persona[] personas) {
-		this.personas = personas;
-	}
-
-	public void setPersonas(
-		UnsafeSupplier<Persona[], Exception> personasUnsafeSupplier) {
-
-		try {
-			personas = personasUnsafeSupplier.get();
-		}
-		catch (Exception e) {
-			throw new RuntimeException(e);
-		}
-	}
-
-	protected Persona[] personas;
+	protected RowCategory[] rowCategories;
 
 	@Override
 	public ContentCoverage clone() throws CloneNotSupportedException {
@@ -144,4 +145,4 @@ public class ContentCoverage implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-318064046
+// LIFERAY-REST-BUILDER-HASH:-177020616
