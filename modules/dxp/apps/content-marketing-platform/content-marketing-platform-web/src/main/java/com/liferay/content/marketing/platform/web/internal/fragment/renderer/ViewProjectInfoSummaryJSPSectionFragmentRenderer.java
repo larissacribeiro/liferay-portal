@@ -6,7 +6,6 @@
 package com.liferay.content.marketing.platform.web.internal.fragment.renderer;
 
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.content.marketing.platform.web.internal.display.context.ViewProjectInfoSummarySectionDisplayContext;
 import com.liferay.content.marketing.platform.web.internal.util.ObjectEntryUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
@@ -52,8 +51,7 @@ public class ViewProjectInfoSummaryJSPSectionFragmentRenderer
 					objectEntry.getObjectDefinitionId()));
 
 		return new ViewProjectInfoSummarySectionDisplayContext(
-			_assetCategoryLocalService, _assetVocabularyLocalService,
-			objectEntry,
+			_assetCategoryLocalService, objectEntry,
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY));
 	}
@@ -70,9 +68,6 @@ public class ViewProjectInfoSummaryJSPSectionFragmentRenderer
 
 	@Reference
 	private AssetCategoryLocalService _assetCategoryLocalService;
-
-	@Reference
-	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Reference
 	private ObjectRelationshipLocalService _objectRelationshipLocalService;

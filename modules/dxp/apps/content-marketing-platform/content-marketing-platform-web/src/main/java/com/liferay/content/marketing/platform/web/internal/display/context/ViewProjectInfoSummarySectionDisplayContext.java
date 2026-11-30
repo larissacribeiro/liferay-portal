@@ -5,9 +5,9 @@
 
 package com.liferay.content.marketing.platform.web.internal.display.context;
 
-import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.content.marketing.platform.web.internal.util.AssetVocabularyUtil;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.User;
@@ -29,64 +29,31 @@ public class ViewProjectInfoSummarySectionDisplayContext
 
 	public ViewProjectInfoSummarySectionDisplayContext(
 		AssetCategoryLocalService assetCategoryLocalService,
-		AssetVocabularyLocalService assetVocabularyLocalService,
 		ObjectEntry objectEntry, ThemeDisplay themeDisplay) {
 
 		super(objectEntry, themeDisplay);
 
 		_assetCategoryLocalService = assetCategoryLocalService;
-		_assetVocabularyLocalService = assetVocabularyLocalService;
 	}
 
 	public Map<String, Object> getProperties() throws Exception {
 		return HashMapBuilder.<String, Object>put(
 			"cmpProjectObjectEntryId", objectEntry.getObjectEntryId()
 		).put(
-			"funnelStages", _getAssetCategoryTitles("L_CMP_FUNNEL_STAGE")
-		).put(
 			"manager",
 			_getUserInfoMap(
 				GetterUtil.getLong(
 					getFieldValue("r_userToCMPProjectManager_userId")))
 		).put(
-			"personas", _getAssetCategoryTitles("L_CMP_PERSONAS")
-		).put(
 			"sponsor",
 			_getUserInfoMap(
 				GetterUtil.getLong(
 					getFieldValue("r_userToCMPProjectSponsor_userId")))
+		).put(
+			"vocabularies", _getVocabularyMaps()
 		).putAll(
 			super.getProperties()
 		).build();
-	}
-
-	private List<String> _getAssetCategoryTitles(
-		String assetVocabularyExternalReferenceCode) {
-
-		AssetVocabulary assetVocabulary =
-			_assetVocabularyLocalService.
-				fetchAssetVocabularyByExternalReferenceCode(
-					assetVocabularyExternalReferenceCode,
-					themeDisplay.getSiteGroupId());
-
-		if (assetVocabulary == null) {
-			return Collections.emptyList();
-		}
-
-		return TransformUtil.transform(
-			_assetCategoryLocalService.getCategories(
-				objectEntry.getModelClassName(),
-				objectEntry.getObjectEntryId()),
-			assetCategory -> {
-				if (!Objects.equals(
-						assetCategory.getVocabularyId(),
-						assetVocabulary.getVocabularyId())) {
-
-					return null;
-				}
-
-				return assetCategory.getTitle(themeDisplay.getLocale());
-			});
 	}
 
 	private Map<String, String> _getUserInfoMap(long userId) throws Exception {
@@ -103,7 +70,34 @@ public class ViewProjectInfoSummarySectionDisplayContext
 		).build();
 	}
 
+	private List<Map<String, Object>> _getVocabularyMaps() {
+		List<AssetCategory> assetCategories =
+			_assetCategoryLocalService.getCategories(
+				objectEntry.getModelClassName(),
+				objectEntry.getObjectEntryId());
+
+		return TransformUtil.transform(
+			AssetVocabularyUtil.getProjectAssetVocabularies(
+				objectEntry, themeDisplay),
+			assetVocabulary -> HashMapBuilder.<String, Object>put(
+				"categories",
+				TransformUtil.transform(
+					assetCategories,
+					assetCategory -> {
+						if (!Objects.equals(
+								assetCategory.getVocabularyId(),
+								assetVocabulary.getVocabularyId())) {
+
+							return null;
+						}
+
+						return assetCategory.getTitle(themeDisplay.getLocale());
+					})
+			).put(
+				"name", assetVocabulary.getTitle(themeDisplay.getLocale())
+			).build());
+	}
+
 	private final AssetCategoryLocalService _assetCategoryLocalService;
-	private final AssetVocabularyLocalService _assetVocabularyLocalService;
 
 }

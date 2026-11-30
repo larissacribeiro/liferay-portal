@@ -10,7 +10,7 @@ import com.liferay.asset.kernel.model.AssetTag;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.content.marketing.platform.web.internal.util.AssetVocabularyUtil;
 import com.liferay.content.marketing.platform.web.internal.util.ObjectEntryUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
@@ -85,8 +85,6 @@ public class CategorizationComponentSectionFragmentRenderer
 		return HashMapBuilder.<String, Object>put(
 			"cmsGroupId", themeDisplay.getScopeGroupId()
 		).put(
-			"funnelStagesVocabularyERC", "L_CMP_FUNNEL_STAGE"
-		).put(
 			"hasUpdatePermission",
 			() -> {
 				ModelResourcePermission<ObjectEntry> modelResourcePermission =
@@ -105,34 +103,40 @@ public class CategorizationComponentSectionFragmentRenderer
 					objectEntry.getObjectEntryId()),
 				AssetTag.NAME_ACCESSOR)
 		).put(
-			"personasVocabularyERC", "L_CMP_PERSONAS"
-		).put(
 			"projectGroupId", ObjectEntryUtil.getProjectGroupId(objectEntry)
 		).put(
-			"selectedFunnelStageCategories",
-			() -> _getSelectedAssetCategoriesJSONArray(
-				assetCategories, "L_CMP_FUNNEL_STAGE", themeDisplay)
-		).put(
-			"selectedPersonaCategories",
-			() -> _getSelectedAssetCategoriesJSONArray(
-				assetCategories, "L_CMP_PERSONAS", themeDisplay)
+			"vocabularies",
+			() -> {
+				JSONArray jsonArray = _jsonFactory.createJSONArray();
+
+				for (AssetVocabulary assetVocabulary :
+						AssetVocabularyUtil.getProjectAssetVocabularies(
+							objectEntry, themeDisplay)) {
+
+					jsonArray.put(
+						JSONUtil.put(
+							"externalReferenceCode",
+							assetVocabulary.getExternalReferenceCode()
+						).put(
+							"id", assetVocabulary.getVocabularyId()
+						).put(
+							"name",
+							assetVocabulary.getTitle(themeDisplay.getLocale())
+						).put(
+							"selectedCategories",
+							_getSelectedAssetCategoriesJSONArray(
+								assetCategories, assetVocabulary, themeDisplay)
+						));
+				}
+
+				return jsonArray;
+			}
 		).build();
 	}
 
 	private JSONArray _getSelectedAssetCategoriesJSONArray(
-		List<AssetCategory> assetCategories,
-		String assetVocabularyExternalReferenceCode,
+		List<AssetCategory> assetCategories, AssetVocabulary assetVocabulary,
 		ThemeDisplay themeDisplay) {
-
-		AssetVocabulary assetVocabulary =
-			_assetVocabularyLocalService.
-				fetchAssetVocabularyByExternalReferenceCode(
-					assetVocabularyExternalReferenceCode,
-					themeDisplay.getSiteGroupId());
-
-		if (assetVocabulary == null) {
-			return _jsonFactory.createJSONArray();
-		}
 
 		JSONArray jsonArray = _jsonFactory.createJSONArray();
 
@@ -160,9 +164,6 @@ public class CategorizationComponentSectionFragmentRenderer
 
 	@Reference
 	private AssetTagLocalService _assetTagLocalService;
-
-	@Reference
-	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Reference
 	private JSONFactory _jsonFactory;
