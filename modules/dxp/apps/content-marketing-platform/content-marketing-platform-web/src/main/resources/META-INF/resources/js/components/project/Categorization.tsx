@@ -4,6 +4,7 @@
  */
 
 import ClayPanel from '@clayui/panel';
+import {sub} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
 import VocabularyMultiSelect, {Category} from '../VocabularyMultiSelect';
@@ -12,38 +13,59 @@ import './Categorization.scss';
 
 import {AssetTags, IAssetObjectEntry} from '@liferay/site-cms-site-initializer';
 
+const SYSTEM_VOCABULARY_TEXTS: Record<
+	string,
+	{label: string; placeholder: string}
+> = {
+	L_CMP_FUNNEL_STAGE: {
+		label: Liferay.Language.get('funnel-stages'),
+		placeholder: Liferay.Language.get('add-stages'),
+	},
+	L_CMP_PERSONAS: {
+		label: Liferay.Language.get('personas'),
+		placeholder: Liferay.Language.get('add-personas'),
+	},
+};
+
+export interface CategorizationVocabulary {
+	externalReferenceCode: string;
+	id: number;
+	name: string;
+	selectedCategories: Category[];
+}
+
 interface CategorizationProps {
 	cmsGroupId: number;
-	funnelStagesVocabularyERC: string;
 	hasUpdatePermission: boolean;
 	objectEntryKeywords: string[];
-	personasVocabularyERC: string;
 	projectGroupId?: number;
-	selectedFunnelStageCategories: Category[];
-	selectedPersonaCategories: Category[];
+	vocabularies: CategorizationVocabulary[];
 }
 
 export default function Categorization({
 	cmsGroupId,
-	funnelStagesVocabularyERC,
 	hasUpdatePermission,
 	objectEntryKeywords,
-	personasVocabularyERC,
 	projectGroupId,
-	selectedFunnelStageCategories,
-	selectedPersonaCategories,
+	vocabularies,
 }: CategorizationProps) {
-	const [formId, setFormId] = useState<string | undefined>();
-	const [funnelStageCategories, setFunnelStageCategories] = useState<
-		Category[]
-	>(selectedFunnelStageCategories);
-	const [keywords, setKeywords] = useState<string[]>(objectEntryKeywords);
-	const [personaCategories, setPersonaCategories] = useState<Category[]>(
-		selectedPersonaCategories
+	const [categoriesByVocabularyId, setCategoriesByVocabularyId] = useState<
+		Record<number, Category[]>
+	>(() =>
+		Object.fromEntries(
+			vocabularies.map((vocabulary) => [
+				vocabulary.id,
+				vocabulary.selectedCategories,
+			])
+		)
 	);
+	const [formId, setFormId] = useState<string | undefined>();
+	const [keywords, setKeywords] = useState<string[]>(objectEntryKeywords);
 
-	const allIds = [...personaCategories, ...funnelStageCategories].map(
-		(category) => category.id
+	const allIds = vocabularies.flatMap((vocabulary) =>
+		(categoriesByVocabularyId[vocabulary.id] ?? []).map(
+			(category) => category.id
+		)
 	);
 
 	useEffect(() => {
@@ -68,23 +90,39 @@ export default function Categorization({
 			showCollapseIcon
 		>
 			<div className="lfr-cmp__categorization-grid">
-				<VocabularyMultiSelect
-					disabled={!hasUpdatePermission}
-					label={Liferay.Language.get('personas')}
-					onChange={setPersonaCategories}
-					placeholder={Liferay.Language.get('add-personas')}
-					value={personaCategories}
-					vocabularyERC={personasVocabularyERC}
-				/>
+				{vocabularies.map((vocabulary) => {
+					const texts =
+						SYSTEM_VOCABULARY_TEXTS[
+							vocabulary.externalReferenceCode
+						];
 
-				<VocabularyMultiSelect
-					disabled={!hasUpdatePermission}
-					label={Liferay.Language.get('funnel-stages')}
-					onChange={setFunnelStageCategories}
-					placeholder={Liferay.Language.get('add-stages')}
-					value={funnelStageCategories}
-					vocabularyERC={funnelStagesVocabularyERC}
-				/>
+					return (
+						<VocabularyMultiSelect
+							disabled={!hasUpdatePermission}
+							key={vocabulary.id}
+							label={texts?.label ?? vocabulary.name}
+							onChange={(categories) =>
+								setCategoriesByVocabularyId(
+									(currentCategoriesByVocabularyId) => ({
+										...currentCategoriesByVocabularyId,
+										[vocabulary.id]: categories,
+									})
+								)
+							}
+							placeholder={
+								texts?.placeholder ??
+								sub(
+									Liferay.Language.get('add-x'),
+									vocabulary.name
+								)
+							}
+							value={
+								categoriesByVocabularyId[vocabulary.id] ?? []
+							}
+							vocabularyId={vocabulary.id}
+						/>
+					);
+				})}
 			</div>
 
 			{allIds.map((id) => (

@@ -5,9 +5,7 @@
 
 import Label from '@clayui/label';
 import {ItemSelector} from '@liferay/frontend-js-item-selector-web';
-import React, {useEffect, useRef, useState} from 'react';
-
-import {getVocabularyByExternalReferenceCode} from '../utils/api';
+import React, {useRef, useState} from 'react';
 
 export interface Category {
 	id: number;
@@ -20,7 +18,7 @@ interface VocabularyMultiSelectProps {
 	onChange: (categories: Category[]) => void;
 	placeholder: string;
 	value: Category[];
-	vocabularyERC: string;
+	vocabularyId: number;
 }
 
 export default function VocabularyMultiSelect({
@@ -29,32 +27,11 @@ export default function VocabularyMultiSelect({
 	onChange,
 	placeholder,
 	value,
-	vocabularyERC,
+	vocabularyId,
 }: VocabularyMultiSelectProps) {
-	const [apiURL, setApiURL] = useState<string | undefined>();
 	const [inputValue, setInputValue] = useState('');
 
 	const containerRef = useRef<HTMLDivElement>(null);
-
-	useEffect(() => {
-		getVocabularyByExternalReferenceCode({
-			siteGroupId: Liferay.ThemeDisplay.getSiteGroupId(),
-			vocabularyERC,
-		})
-			.then(({data}) => {
-
-				// When the vocabulary is not available in this scope, point at
-				// a nonexistent vocabulary so the field still renders enabled
-				// but empty, the same as a scoped vocabulary with no categories
-
-				const vocabularyId = data?.id ?? 0;
-
-				setApiURL(
-					`${Liferay.ThemeDisplay.getPortalURL()}/o/headless-admin-taxonomy/v1.0/taxonomy-vocabularies/${vocabularyId}/taxonomy-categories`
-				);
-			})
-			.catch(() => {});
-	}, [vocabularyERC]);
 
 	const removeCategory = (id: number) => {
 		onChange(
@@ -66,48 +43,43 @@ export default function VocabularyMultiSelect({
 		<div className="lfr-cmp__vocabulary-multi-select" ref={containerRef}>
 			<label className="control-label">{label}</label>
 
-			{apiURL && (
-				<ItemSelector<any>
-					apiURL={apiURL}
-					disabled={disabled}
-					displaySelectedItems={false}
-					items={value}
-					locator={{id: 'id', label: 'name', value: 'name'}}
-					multiSelect
-					onChange={setInputValue}
-					onItemsChange={(items: any[]) => {
-						const categories: Category[] = [];
+			<ItemSelector<any>
+				apiURL={`${Liferay.ThemeDisplay.getPortalURL()}/o/headless-admin-taxonomy/v1.0/taxonomy-vocabularies/${vocabularyId}/taxonomy-categories`}
+				disabled={disabled}
+				displaySelectedItems={false}
+				items={value}
+				locator={{id: 'id', label: 'name', value: 'name'}}
+				multiSelect
+				onChange={setInputValue}
+				onItemsChange={(items: any[]) => {
+					const categories: Category[] = [];
 
-						items.forEach((item) => {
-							const id = parseInt(item.id, 10);
+					items.forEach((item) => {
+						const id = parseInt(item.id, 10);
 
-							if (
-								!categories.some(
-									(category) => category.id === id
-								)
-							) {
-								categories.push({id, name: item.name});
-							}
-						});
+						if (
+							!categories.some((category) => category.id === id)
+						) {
+							categories.push({id, name: item.name});
+						}
+					});
 
-						onChange(categories);
+					onChange(categories);
 
-						const input =
-							containerRef.current?.querySelector('input');
+					const input = containerRef.current?.querySelector('input');
 
-						input?.blur();
-					}}
-					placeholder={placeholder}
-					refetchOnActive
-					value={inputValue}
-				>
-					{(item) => (
-						<ItemSelector.Item key={item.id} textValue={item.name}>
-							{item.name}
-						</ItemSelector.Item>
-					)}
-				</ItemSelector>
-			)}
+					input?.blur();
+				}}
+				placeholder={placeholder}
+				refetchOnActive
+				value={inputValue}
+			>
+				{(item) => (
+					<ItemSelector.Item key={item.id} textValue={item.name}>
+						{item.name}
+					</ItemSelector.Item>
+				)}
+			</ItemSelector>
 
 			<div className="lfr-cmp__vocabulary-multi-select-selected">
 				{value.map((category) => (
