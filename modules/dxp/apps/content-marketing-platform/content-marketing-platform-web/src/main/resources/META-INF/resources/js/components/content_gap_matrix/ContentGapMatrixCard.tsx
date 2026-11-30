@@ -9,12 +9,21 @@ import ClayIcon from '@clayui/icon';
 import ClayLoadingIndicator from '@clayui/loading-indicator';
 import {FDS_EVENT} from '@liferay/frontend-data-set-web';
 import {navigate, sub} from 'frontend-js-web';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 
+import ContentGapMatrixAxisSelectors from './ContentGapMatrixAxisSelectors';
 import ContentGapMatrixGrid from './ContentGapMatrixGrid';
 import ContentGapMatrixHeader from './ContentGapMatrixHeader';
+import ContentGapMatrixLegend from './ContentGapMatrixLegend';
 import {ContentCoverageServiceImpl} from './services/ContentCoverageService';
-import {MatrixData} from './types';
+import {
+	FUNNEL_STAGE_VOCABULARY_ERC,
+	MatrixData,
+	MatrixVocabulary,
+	PERSONAS_VOCABULARY_ERC,
+} from './types';
+import {useClearAssetFDSFilter} from './useAssetFDSFilter';
+import {isSentinel} from './utils';
 
 import './ContentGapMatrix.scss';
 
@@ -25,10 +34,31 @@ interface ContentGapMatrixCardProps {
 	cmpProjectObjectEntryTitle: string;
 	cmpProjectScopeKey?: string;
 	editProjectURL?: string;
-	hasFunnelStagesOrPersonas: boolean;
+	vocabularies: MatrixVocabulary[];
+}
+
+interface Axes {
+	columnVocabularyId?: number;
+	rowVocabularyId?: number;
 }
 
 const contentCoverageService = ContentCoverageServiceImpl;
+
+function getVocabulary(
+	vocabularies: MatrixVocabulary[],
+	vocabularyId: number | undefined,
+	defaultExternalReferenceCode: string
+): MatrixVocabulary | undefined {
+	return (
+		vocabularies.find((vocabulary) => vocabulary.id === vocabularyId) ??
+		vocabularies.find(
+			(vocabulary) =>
+				vocabulary.externalReferenceCode ===
+				defaultExternalReferenceCode
+		) ??
+		vocabularies[0]
+	);
+}
 
 export default function ContentGapMatrixCard({
 	assetFDSId,
@@ -37,19 +67,48 @@ export default function ContentGapMatrixCard({
 	cmpProjectObjectEntryTitle,
 	cmpProjectScopeKey,
 	editProjectURL,
-	hasFunnelStagesOrPersonas,
+	vocabularies,
 }: ContentGapMatrixCardProps) {
+	const [axes, setAxes] = useState<Axes>({});
 	const [data, setData] = useState<MatrixData | null>(null);
 	const [error, setError] = useState(false);
 	const [loading, setLoading] = useState(true);
 
+	const clearAssetFDSFilter = useClearAssetFDSFilter(assetFDSId);
+
+	const columnVocabulary = useMemo(
+		() =>
+			getVocabulary(
+				vocabularies,
+				axes.columnVocabularyId,
+				FUNNEL_STAGE_VOCABULARY_ERC
+			),
+		[axes.columnVocabularyId, vocabularies]
+	);
+	const rowVocabulary = useMemo(
+		() =>
+			getVocabulary(
+				vocabularies,
+				axes.rowVocabularyId,
+				PERSONAS_VOCABULARY_ERC
+			),
+		[axes.rowVocabularyId, vocabularies]
+	);
+
 	const fetchMatrix = useCallback(async () => {
+		if (!columnVocabulary || !rowVocabulary) {
+			return;
+		}
+
 		setError(false);
 		setLoading(true);
 
 		try {
 			setData(
-				await contentCoverageService.getMatrix(cmpProjectObjectEntryId)
+				await contentCoverageService.getMatrix(
+					cmpProjectObjectEntryId,
+					{columnVocabulary, rowVocabulary}
+				)
 			);
 		}
 		catch {
@@ -58,39 +117,116 @@ export default function ContentGapMatrixCard({
 		finally {
 			setLoading(false);
 		}
-	}, [cmpProjectObjectEntryId]);
+	}, [cmpProjectObjectEntryId, columnVocabulary, rowVocabulary]);
 
 	useEffect(() => {
-		if (hasFunnelStagesOrPersonas) {
-			fetchMatrix();
-		}
-	}, [hasFunnelStagesOrPersonas, fetchMatrix]);
+		fetchMatrix();
+	}, [fetchMatrix]);
 
 	useEffect(() => {
-		if (!hasFunnelStagesOrPersonas) {
-			return undefined;
-		}
-
 		Liferay.on(FDS_EVENT.DISPLAY_UPDATED, fetchMatrix);
 
 		return () => {
 			Liferay.detach(FDS_EVENT.DISPLAY_UPDATED, fetchMatrix);
 		};
-	}, [hasFunnelStagesOrPersonas, fetchMatrix]);
+	}, [fetchMatrix]);
 
-	if (!hasFunnelStagesOrPersonas) {
+	const header = (
+		<ContentGapMatrixHeader
+			cmpProjectObjectEntryDescription={cmpProjectObjectEntryDescription}
+			cmpProjectObjectEntryId={cmpProjectObjectEntryId}
+			cmpProjectObjectEntryTitle={cmpProjectObjectEntryTitle}
+			cmpProjectScopeKey={cmpProjectScopeKey}
+			data={!loading && !error && data ? data : undefined}
+		/>
+	);
+
+	if (!columnVocabulary || !rowVocabulary) {
 		return (
 			<div className="lfr-cmp__content-gap-matrix-card">
-				<ContentGapMatrixHeader
-					cmpProjectObjectEntryDescription={
-						cmpProjectObjectEntryDescription
-					}
-					cmpProjectObjectEntryId={cmpProjectObjectEntryId}
-					cmpProjectObjectEntryTitle={cmpProjectObjectEntryTitle}
-					cmpProjectScopeKey={cmpProjectScopeKey}
-				/>
+				{header}
 
 				<div className="lfr-cmp__content-gap-matrix-container">
+					<div className="empty-state">
+						<ClayEmptyState
+							small
+							title={Liferay.Language.get('an-error-occurred')}
+						/>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	const defaultAxes =
+		columnVocabulary.externalReferenceCode ===
+			FUNNEL_STAGE_VOCABULARY_ERC &&
+		rowVocabulary.externalReferenceCode === PERSONAS_VOCABULARY_ERC;
+
+	const unconfigured =
+		defaultAxes &&
+		!!data &&
+		data.columns.every(isSentinel) &&
+		data.rows.every(isSentinel);
+
+	return (
+		<div className="lfr-cmp__content-gap-matrix-card">
+			{header}
+
+			<div className="lfr-cmp__content-gap-matrix-container">
+				<div className="lfr-cmp__content-gap-matrix-intro">
+					<h5 className="lfr-cmp__content-gap-matrix-title">
+						{Liferay.FeatureFlags['LPD-101486']
+							? Liferay.Language.get('asset-inventory')
+							: sub(
+									Liferay.Language.get(
+										'amount-of-assets-per-x'
+									),
+									[
+										`${Liferay.Language.get(
+											'persona'
+										)} × ${Liferay.Language.get('funnel-stage')}`,
+									]
+								)}
+					</h5>
+
+					<p className="lfr-cmp__content-gap-matrix-description">
+						{Liferay.FeatureFlags['LPD-101486']
+							? Liferay.Language.get(
+									'this-report-provides-a-breakdown-of-all-assets-by-categorization'
+								)
+							: Liferay.Language.get(
+									'this-report-provides-a-breakdown-of-all-project-assets-by-persona-and-funnel-stage'
+								)}
+					</p>
+				</div>
+
+				{Liferay.FeatureFlags['LPD-101486'] && (
+					<ContentGapMatrixAxisSelectors
+						columnVocabulary={columnVocabulary}
+						onChange={(newAxes) => {
+							clearAssetFDSFilter();
+
+							setAxes({
+								columnVocabularyId: newAxes.columnVocabulary.id,
+								rowVocabularyId: newAxes.rowVocabulary.id,
+							});
+						}}
+						rowVocabulary={rowVocabulary}
+						vocabularies={vocabularies}
+					/>
+				)}
+
+				{loading ? (
+					<ClayLoadingIndicator />
+				) : error || !data ? (
+					<div className="empty-state">
+						<ClayEmptyState
+							small
+							title={Liferay.Language.get('an-error-occurred')}
+						/>
+					</div>
+				) : unconfigured ? (
 					<div className="empty-state">
 						<ClayEmptyState
 							description={Liferay.Language.get(
@@ -119,80 +255,22 @@ export default function ContentGapMatrixCard({
 							)}
 						</ClayEmptyState>
 					</div>
-				</div>
-			</div>
-		);
-	}
-
-	if (loading) {
-		return (
-			<div className="lfr-cmp__content-gap-matrix-card">
-				<div className="lfr-cmp__content-gap-matrix-container">
-					<ClayLoadingIndicator />
-				</div>
-			</div>
-		);
-	}
-
-	if (error || !data) {
-		return (
-			<div className="lfr-cmp__content-gap-matrix-card">
-				<ContentGapMatrixHeader
-					cmpProjectObjectEntryDescription={
-						cmpProjectObjectEntryDescription
-					}
-					cmpProjectObjectEntryId={cmpProjectObjectEntryId}
-					cmpProjectObjectEntryTitle={cmpProjectObjectEntryTitle}
-					cmpProjectScopeKey={cmpProjectScopeKey}
-				/>
-
-				<div className="lfr-cmp__content-gap-matrix-container">
-					<div className="empty-state">
-						<ClayEmptyState
-							small
-							title={Liferay.Language.get('an-error-occurred')}
+				) : (
+					<>
+						<ContentGapMatrixGrid
+							assetFDSId={assetFDSId}
+							cmpProjectObjectEntryId={cmpProjectObjectEntryId}
+							cmpProjectScopeKey={cmpProjectScopeKey}
+							columnVocabulary={columnVocabulary}
+							data={data}
+							rowVocabulary={rowVocabulary}
 						/>
-					</div>
-				</div>
-			</div>
-		);
-	}
 
-	return (
-		<div className="lfr-cmp__content-gap-matrix-card">
-			<ContentGapMatrixHeader
-				cmpProjectObjectEntryDescription={
-					cmpProjectObjectEntryDescription
-				}
-				cmpProjectObjectEntryId={cmpProjectObjectEntryId}
-				cmpProjectObjectEntryTitle={cmpProjectObjectEntryTitle}
-				cmpProjectScopeKey={cmpProjectScopeKey}
-				data={data}
-			/>
-
-			<div className="lfr-cmp__content-gap-matrix-container">
-				<div className="lfr-cmp__content-gap-matrix-intro">
-					<h5 className="lfr-cmp__content-gap-matrix-title">
-						{sub(Liferay.Language.get('amount-of-assets-per-x'), [
-							`${Liferay.Language.get(
-								'persona'
-							)} × ${Liferay.Language.get('funnel-stage')}`,
-						])}
-					</h5>
-
-					<p className="lfr-cmp__content-gap-matrix-description">
-						{Liferay.Language.get(
-							'this-report-provides-a-breakdown-of-all-project-assets-by-persona-and-funnel-stage'
+						{Liferay.FeatureFlags['LPD-101486'] && (
+							<ContentGapMatrixLegend />
 						)}
-					</p>
-				</div>
-
-				<ContentGapMatrixGrid
-					assetFDSId={assetFDSId}
-					cmpProjectObjectEntryId={cmpProjectObjectEntryId}
-					cmpProjectScopeKey={cmpProjectScopeKey}
-					data={data}
-				/>
+					</>
+				)}
 			</div>
 		</div>
 	);

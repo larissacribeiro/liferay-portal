@@ -9,25 +9,20 @@ export const CELL_TIER_COUNT = 4;
 
 /**
  * Indexes the cells by getCellKey so the grid can read a cell's count in
- * constant time instead of scanning the list for every persona/funnel-stage
- * pair.
+ * constant time instead of scanning the list for every row/column pair.
  */
 export function buildCountsByCellKey(cells: MatrixCell[]): Map<string, number> {
 	const lookup = new Map<string, number>();
 
 	cells.forEach((cell) =>
-		lookup.set(
-			getCellKey(cell.personaId, cell.funnelStageId),
-			cell.totalCount
-		)
+		lookup.set(getCellKey(cell.rowId, cell.columnId), cell.totalCount)
 	);
 
 	return lookup;
 }
 
 /**
- * Percentage of the real persona/funnel-stage combinations that hold at least
- * one asset. The uncategorized sentinels are excluded, so this reflects real
+ * Percentage of the real row/column combinations that hold at least one asset. The uncategorized sentinels are excluded, so this reflects real
  * coverage only.
  */
 export function computeCoveragePercentage(data: MatrixData): number {
@@ -41,7 +36,7 @@ export function computeCoveragePercentage(data: MatrixData): number {
 }
 
 /**
- * Real persona/funnel-stage combinations with no assets. The uncategorized
+ * Real row/column combinations with no assets. The uncategorized
  * sentinel row and column are excluded: an empty sentinel cell is not a
  * coverage gap.
  */
@@ -54,21 +49,17 @@ function countFilledRealCells(data: MatrixData): number {
 }
 
 function countRealCombinations(data: MatrixData): number {
-	const personaCount = data.personas.filter(
-		(term) => !isSentinel(term)
-	).length;
-	const stageCount = data.funnelStages.filter(
-		(term) => !isSentinel(term)
-	).length;
+	const columnCount = data.columns.filter((term) => !isSentinel(term)).length;
+	const rowCount = data.rows.filter((term) => !isSentinel(term)).length;
 
-	return personaCount * stageCount;
+	return columnCount * rowCount;
 }
 
 /**
- * Composite key for a persona/funnel-stage cell.
+ * Composite key for a row/column cell.
  */
-export function getCellKey(personaId: string, funnelStageId: string): string {
-	return `${personaId}:${funnelStageId}`;
+export function getCellKey(rowId: string, columnId: string): string {
+	return `${rowId}:${columnId}`;
 }
 
 /**
@@ -98,15 +89,15 @@ export function getMaxRealCount(data: MatrixData): number {
 }
 
 /**
- * The cells for real persona/funnel-stage combinations, excluding the
- * uncategorized "No Persona" / "No Funnel" sentinels.
+ * The cells for real row/column combinations, excluding the uncategorized
+ * sentinels of both axes.
  */
 function getRealCells(data: MatrixData): MatrixCell[] {
-	const sentinelPersonaIds = getSentinelIds(data.personas);
-	const sentinelStageIds = getSentinelIds(data.funnelStages);
+	const sentinelColumnIds = getSentinelIds(data.columns);
+	const sentinelRowIds = getSentinelIds(data.rows);
 
 	return data.cells.filter((cell) =>
-		isRealCell(cell, sentinelPersonaIds, sentinelStageIds)
+		isRealCell(cell, sentinelRowIds, sentinelColumnIds)
 	);
 }
 
@@ -116,12 +107,11 @@ function getSentinelIds(terms: TaxonomyTerm[]): Set<string> {
 
 function isRealCell(
 	cell: MatrixCell,
-	sentinelPersonaIds: Set<string>,
-	sentinelStageIds: Set<string>
+	sentinelRowIds: Set<string>,
+	sentinelColumnIds: Set<string>
 ): boolean {
 	return (
-		!sentinelPersonaIds.has(cell.personaId) &&
-		!sentinelStageIds.has(cell.funnelStageId)
+		!sentinelRowIds.has(cell.rowId) && !sentinelColumnIds.has(cell.columnId)
 	);
 }
 

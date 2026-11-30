@@ -10,7 +10,13 @@ import {sub} from 'frontend-js-web';
 import React, {useEffect} from 'react';
 
 import ContentGapCell from './ContentGapCell';
-import {MatrixData, TaxonomyTerm} from './types';
+import {
+	FUNNEL_STAGE_VOCABULARY_ERC,
+	MatrixData,
+	MatrixVocabulary,
+	PERSONAS_VOCABULARY_ERC,
+	TaxonomyTerm,
+} from './types';
 import {useAIInsightsChatContext} from './useAIInsightsChatContext';
 import {useAssetFDSFilter} from './useAssetFDSFilter';
 import {buildCountsByCellKey, getCellKey, getMaxRealCount} from './utils';
@@ -19,20 +25,27 @@ export default function ContentGapMatrixGrid({
 	assetFDSId,
 	cmpProjectObjectEntryId,
 	cmpProjectScopeKey,
+	columnVocabulary,
 	data,
+	rowVocabulary,
 }: {
 	assetFDSId: string;
 	cmpProjectObjectEntryId?: string;
 	cmpProjectScopeKey?: string;
+	columnVocabulary: MatrixVocabulary;
 	data: MatrixData;
+	rowVocabulary: MatrixVocabulary;
 }) {
-	const {funnelStages, personas} = data;
+	const {columns, rows} = data;
 
 	const countsByCellKey = buildCountsByCellKey(data.cells);
 	const maxRealCount = getMaxRealCount(data);
 
-	const {applyFilter, filteredFunnelStageId, filteredPersonaId} =
-		useAssetFDSFilter(assetFDSId, data);
+	const {applyFilter, filteredColumnId, filteredRowId} = useAssetFDSFilter(
+		assetFDSId,
+		data,
+		{columnVocabulary, rowVocabulary}
+	);
 
 	useEffect(() => {
 		const handleContentChanged = () => {
@@ -46,18 +59,26 @@ export default function ContentGapMatrixGrid({
 		};
 	}, [assetFDSId]);
 
-	const getCount = (personaId: string, funnelStageId: string) =>
-		countsByCellKey.get(getCellKey(personaId, funnelStageId)) ?? 0;
+	const getCount = (rowId: string, columnId: string) =>
+		countsByCellKey.get(getCellKey(rowId, columnId)) ?? 0;
 
 	const getAIInsightsChatContext = useAIInsightsChatContext({
 		cmpProjectObjectEntryId,
 		cmpProjectScopeKey,
 	});
 
-	const handleGenerate = (
-		persona: TaxonomyTerm,
-		funnelStage: TaxonomyTerm
-	) => {
+	const personasInRows =
+		rowVocabulary.externalReferenceCode === PERSONAS_VOCABULARY_ERC &&
+		columnVocabulary.externalReferenceCode === FUNNEL_STAGE_VOCABULARY_ERC;
+
+	const personasInColumns =
+		rowVocabulary.externalReferenceCode === FUNNEL_STAGE_VOCABULARY_ERC &&
+		columnVocabulary.externalReferenceCode === PERSONAS_VOCABULARY_ERC;
+
+	const handleGenerate = (row: TaxonomyTerm, column: TaxonomyTerm) => {
+		const funnelStage = personasInRows ? column : row;
+		const persona = personasInRows ? row : column;
+
 		Liferay.fire('openAIAssistantChat', {
 			context: {
 				...getAIInsightsChatContext(),
@@ -82,67 +103,70 @@ export default function ContentGapMatrixGrid({
 
 	return (
 		<ClayTooltipProvider>
-			<div
-				aria-colcount={funnelStages.length + 1}
-				aria-rowcount={personas.length + 1}
-				className="lfr-cmp__content-gap-matrix-grid"
-				role="grid"
-				style={{
-					gridTemplateColumns: `minmax(8rem, auto) repeat(${funnelStages.length}, minmax(0, 1fr))`,
-				}}
-			>
-				<div className="lfr-cmp__content-gap-matrix-row" role="row">
-					<div
-						className="lfr-cmp__content-gap-matrix-corner"
-						role="columnheader"
-					/>
-
-					{funnelStages.map((funnelStage) => (
+			<div className="lfr-cmp__content-gap-matrix-grid-container">
+				<div
+					aria-colcount={columns.length + 1}
+					aria-rowcount={rows.length + 1}
+					className="lfr-cmp__content-gap-matrix-grid"
+					role="grid"
+					style={{
+						gridTemplateColumns: `minmax(8rem, auto) repeat(${columns.length}, minmax(6rem, 1fr))`,
+					}}
+				>
+					<div className="lfr-cmp__content-gap-matrix-row" role="row">
 						<div
-							className="lfr-cmp__content-gap-matrix-column-header"
-							key={funnelStage.id}
+							className="lfr-cmp__content-gap-matrix-corner"
 							role="columnheader"
-							title={funnelStage.description}
+						/>
+
+						{columns.map((column) => (
+							<div
+								className="lfr-cmp__content-gap-matrix-column-header"
+								key={column.id}
+								role="columnheader"
+								title={column.description}
+							>
+								{column.name}
+							</div>
+						))}
+					</div>
+
+					{rows.map((row) => (
+						<div
+							className="lfr-cmp__content-gap-matrix-row"
+							key={row.id}
+							role="row"
 						>
-							{funnelStage.name}
+							<div
+								className="lfr-cmp__content-gap-matrix-row-header"
+								role="rowheader"
+								title={row.description}
+							>
+								{row.name}
+							</div>
+
+							{columns.map((column) => (
+								<ContentGapCell
+									column={column}
+									key={column.id}
+									maxRealCount={maxRealCount}
+									onFilter={applyFilter}
+									onGenerate={
+										personasInRows || personasInColumns
+											? handleGenerate
+											: undefined
+									}
+									row={row}
+									selected={
+										filteredRowId === row.id &&
+										filteredColumnId === column.id
+									}
+									totalCount={getCount(row.id, column.id)}
+								/>
+							))}
 						</div>
 					))}
 				</div>
-
-				{personas.map((persona) => (
-					<div
-						className="lfr-cmp__content-gap-matrix-row"
-						key={persona.id}
-						role="row"
-					>
-						<div
-							className="lfr-cmp__content-gap-matrix-row-header"
-							role="rowheader"
-							title={persona.description}
-						>
-							{persona.name}
-						</div>
-
-						{funnelStages.map((funnelStage) => (
-							<ContentGapCell
-								funnelStage={funnelStage}
-								key={funnelStage.id}
-								maxRealCount={maxRealCount}
-								onFilter={applyFilter}
-								onGenerate={handleGenerate}
-								persona={persona}
-								selected={
-									filteredPersonaId === persona.id &&
-									filteredFunnelStageId === funnelStage.id
-								}
-								totalCount={getCount(
-									persona.id,
-									funnelStage.id
-								)}
-							/>
-						))}
-					</div>
-				))}
 			</div>
 		</ClayTooltipProvider>
 	);

@@ -137,6 +137,26 @@ $content-gap-cell-tiers: (
 	z-index: 1;
 }
 
+.lfr-cmp__content-gap-matrix-axis-selector {
+	align-items: center;
+	display: flex;
+	gap: 0.25rem;
+}
+
+.lfr-cmp__content-gap-matrix-axis-selector-label {
+	color: var(--body-color);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.lfr-cmp__content-gap-matrix-axis-selectors {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 1.5rem;
+}
+
 .lfr-cmp__content-gap-matrix-card {
 	padding: 1.5rem;
 	width: 100%;
@@ -178,6 +198,10 @@ $content-gap-cell-tiers: (
 	gap: 0.5rem;
 }
 
+.lfr-cmp__content-gap-matrix-grid-container {
+	overflow-x: auto;
+}
+
 .lfr-cmp__content-gap-matrix-header {
 	align-items: flex-start;
 	display: flex;
@@ -208,6 +232,40 @@ $content-gap-cell-tiers: (
 
 .lfr-cmp__content-gap-matrix-intro {
 	margin-bottom: 1.5rem;
+}
+
+.lfr-cmp__content-gap-matrix-legend {
+	align-items: center;
+	color: var(--secondary);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.75rem;
+	gap: 1.5rem;
+	margin-top: 1rem;
+}
+
+.lfr-cmp__content-gap-matrix-legend-scale {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+}
+
+.lfr-cmp__content-gap-matrix-legend-swatch {
+	border-radius: 0.25rem;
+	display: inline-block;
+	height: 1rem;
+	width: 1rem;
+
+	@each $tier, $color in $content-gap-cell-tiers {
+		&.lfr-cmp__content-gap-cell--tier-#{$tier} {
+			background-color: $color;
+		}
+	}
+
+	&--gap {
+		background-color: var(--light-l1);
+		border: 0.0625rem dashed var(--warning);
+	}
 }
 
 .lfr-cmp__content-gap-matrix-row {

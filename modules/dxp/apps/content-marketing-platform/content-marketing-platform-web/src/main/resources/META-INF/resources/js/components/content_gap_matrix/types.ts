@@ -3,6 +3,21 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {sub} from 'frontend-js-web';
+
+export interface MatrixVocabulary {
+	externalReferenceCode: string;
+	id: number;
+
+	/**
+	 * Whether the vocabulary is only visible internally. The search index keeps
+	 * the categories of internal and public vocabularies in separate fields.
+	 */
+	internal: boolean;
+
+	name: string;
+}
+
 export interface TaxonomyTerm {
 	description?: string;
 	externalReferenceCode: string | null;
@@ -18,35 +33,60 @@ export interface SpaceOption {
 }
 
 export interface MatrixCell {
-	funnelStageId: string;
-	personaId: string;
+	columnId: string;
+	rowId: string;
 	totalCount: number;
 }
 
 export interface MatrixData {
 	cells: MatrixCell[];
-	funnelStages: TaxonomyTerm[];
-	personas: TaxonomyTerm[];
+	columns: TaxonomyTerm[];
+	rows: TaxonomyTerm[];
 	totalAssetCount: number;
 }
 
+export const FUNNEL_STAGE_VOCABULARY_ERC = 'L_CMP_FUNNEL_STAGE';
+
+export const PERSONAS_VOCABULARY_ERC = 'L_CMP_PERSONAS';
+
 /**
  * Id the content-coverage endpoint uses for the filters aggregation's "other"
- * bucket — the assets with no persona or no funnel stage. The sentinel axes
- * reuse it so those cells land in the "No Persona" row / "No Funnel" column.
+ * bucket — the assets with no category of an axis' vocabulary. The sentinel
+ * terms reuse it so those cells land in the "No <vocabulary>" row / column.
  */
 export const UNCATEGORIZED_ID = '-1';
 
-export const NO_FUNNEL_STAGE: TaxonomyTerm = {
-	externalReferenceCode: null,
-	id: UNCATEGORIZED_ID,
-	name: Liferay.Language.get('no-funnel'),
-	uncategorized: true,
-};
+export function getAxisLabel(vocabulary: MatrixVocabulary): string {
+	if (
+		!Liferay.FeatureFlags['LPD-101486'] &&
+		vocabulary.externalReferenceCode === PERSONAS_VOCABULARY_ERC
+	) {
+		return Liferay.Language.get('persona');
+	}
 
-export const NO_PERSONA: TaxonomyTerm = {
-	externalReferenceCode: null,
-	id: UNCATEGORIZED_ID,
-	name: Liferay.Language.get('no-persona'),
-	uncategorized: true,
-};
+	return vocabulary.name;
+}
+
+export function getUncategorizedTerm(
+	vocabulary: MatrixVocabulary
+): TaxonomyTerm {
+	let name = sub(Liferay.Language.get('no-x'), vocabulary.name);
+
+	if (!Liferay.FeatureFlags['LPD-101486']) {
+		if (vocabulary.externalReferenceCode === FUNNEL_STAGE_VOCABULARY_ERC) {
+			name = Liferay.Language.get('no-funnel');
+		}
+		else if (
+			vocabulary.externalReferenceCode === PERSONAS_VOCABULARY_ERC
+		) {
+			name = Liferay.Language.get('no-persona');
+		}
+	}
+
+	return {
+		externalReferenceCode: null,
+		id: UNCATEGORIZED_ID,
+		name,
+		uncategorized: true,
+	};
+}

@@ -11,21 +11,21 @@ import {TaxonomyTerm} from './types';
 import {getCellTier, isSentinel} from './utils';
 
 interface ContentGapCellProps {
-	funnelStage: TaxonomyTerm;
+	column: TaxonomyTerm;
 	maxRealCount: number;
-	onFilter?: (persona: TaxonomyTerm, funnelStage: TaxonomyTerm) => void;
-	onGenerate?: (persona: TaxonomyTerm, funnelStage: TaxonomyTerm) => void;
-	persona: TaxonomyTerm;
+	onFilter?: (row: TaxonomyTerm, column: TaxonomyTerm) => void;
+	onGenerate?: (row: TaxonomyTerm, column: TaxonomyTerm) => void;
+	row: TaxonomyTerm;
 	selected?: boolean;
 	totalCount: number;
 }
 
 export default function ContentGapCell({
-	funnelStage,
+	column,
 	maxRealCount,
 	onFilter,
 	onGenerate,
-	persona,
+	row,
 	selected,
 	totalCount,
 }: ContentGapCellProps) {
@@ -36,7 +36,7 @@ export default function ContentGapCell({
 	const clickable = Boolean(onFilter);
 
 	const generatable =
-		Boolean(onGenerate) && !isSentinel(persona) && !isSentinel(funnelStage);
+		Boolean(onGenerate) && !isSentinel(row) && !isSentinel(column);
 
 	const className = classNames('lfr-cmp__content-gap-cell', {
 		'lfr-cmp__content-gap-cell--clickable': clickable,
@@ -45,14 +45,14 @@ export default function ContentGapCell({
 		[`lfr-cmp__content-gap-cell--tier-${tier}`]: tier > 0,
 	});
 
-	const ariaLabel = `${persona.name}, ${funnelStage.name}: ${totalCount}`;
+	const ariaLabel = `${row.name}, ${column.name}: ${totalCount}`;
 
 	const cellCount = (
 		<span className="lfr-cmp__content-gap-cell-count">{totalCount}</span>
 	);
 
 	function handleFilter() {
-		onFilter?.(persona, funnelStage);
+		onFilter?.(row, column);
 	}
 
 	function handleKeyDown(event: React.KeyboardEvent) {
@@ -85,9 +85,7 @@ export default function ContentGapCell({
 			<ContentGapCellActions
 				onFilter={handleFilter}
 				onGenerate={
-					generatable
-						? () => onGenerate?.(persona, funnelStage)
-						: undefined
+					generatable ? () => onGenerate?.(row, column) : undefined
 				}
 			/>
 		</div>

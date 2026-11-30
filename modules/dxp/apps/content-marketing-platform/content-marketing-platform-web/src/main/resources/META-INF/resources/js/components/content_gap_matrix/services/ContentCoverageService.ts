@@ -5,13 +5,27 @@
 
 import {fetch} from 'frontend-js-web';
 
-import {MatrixData, NO_FUNNEL_STAGE, NO_PERSONA, TaxonomyTerm} from '../types';
+import {
+	MatrixData,
+	MatrixVocabulary,
+	TaxonomyTerm,
+	UNCATEGORIZED_ID,
+	getUncategorizedTerm,
+} from '../types';
 
-export interface ContentCoverageService {
-	getMatrix(cmpProjectObjectEntryId: string): Promise<MatrixData>;
+export interface ContentCoverageAxes {
+	columnVocabulary: MatrixVocabulary;
+	rowVocabulary: MatrixVocabulary;
 }
 
-interface ContentCoverageTermResponse {
+export interface ContentCoverageService {
+	getMatrix(
+		cmpProjectObjectEntryId: string,
+		axes: ContentCoverageAxes
+	): Promise<MatrixData>;
+}
+
+interface ContentCoverageCategoryResponse {
 	description?: string;
 	externalReferenceCode: string;
 	id: number;
@@ -20,18 +34,18 @@ interface ContentCoverageTermResponse {
 
 interface ContentCoverageEntryResponse {
 	assetCount: number;
-	funnelStageId: number | null;
-	personaId: number | null;
+	columnCategoryId: number | null;
+	rowCategoryId: number | null;
 }
 
 interface ContentCoverageResponse {
 	assetCount?: number;
+	columnCategories?: ContentCoverageCategoryResponse[];
 	contentCoverageEntries?: ContentCoverageEntryResponse[];
-	funnelStages?: ContentCoverageTermResponse[];
-	personas?: ContentCoverageTermResponse[];
+	rowCategories?: ContentCoverageCategoryResponse[];
 }
 
-function toTaxonomyTerm(term: ContentCoverageTermResponse): TaxonomyTerm {
+function toTaxonomyTerm(term: ContentCoverageCategoryResponse): TaxonomyTerm {
 	return {
 		description: term.description,
 		externalReferenceCode: term.externalReferenceCode,
@@ -41,28 +55,31 @@ function toTaxonomyTerm(term: ContentCoverageTermResponse): TaxonomyTerm {
 }
 
 /**
- * Adapts the REST response to MatrixData. The endpoint returns the real personas
- * and funnel stages plus cells keyed by numeric category id, using
+ * Adapts the REST response to MatrixData. The endpoint returns the real
+ * categories of each axis plus cells keyed by numeric category id, using
  * UNCATEGORIZED_ID (-1) for the uncategorized "other" bucket and omitting
  * zero-count cells (the grid defaults a missing cell to 0). This appends the
- * localized sentinel axes (which reuse that id) so those cells land in the "No
- * Persona" row / "No Funnel" column; a missing id defensively falls back to the
+ * localized sentinel terms (which reuse that id) so those cells land in the
+ * "No <vocabulary>" row / column; a missing id defensively falls back to the
  * same sentinel.
  */
-export function toMatrixData(response: ContentCoverageResponse): MatrixData {
+export function toMatrixData(
+	response: ContentCoverageResponse,
+	{columnVocabulary, rowVocabulary}: ContentCoverageAxes
+): MatrixData {
 	return {
 		cells: (response.contentCoverageEntries ?? []).map((entry) => ({
-			funnelStageId: String(entry.funnelStageId ?? NO_FUNNEL_STAGE.id),
-			personaId: String(entry.personaId ?? NO_PERSONA.id),
+			columnId: String(entry.columnCategoryId ?? UNCATEGORIZED_ID),
+			rowId: String(entry.rowCategoryId ?? UNCATEGORIZED_ID),
 			totalCount: entry.assetCount,
 		})),
-		funnelStages: [
-			...(response.funnelStages ?? []).map(toTaxonomyTerm),
-			NO_FUNNEL_STAGE,
+		columns: [
+			...(response.columnCategories ?? []).map(toTaxonomyTerm),
+			getUncategorizedTerm(columnVocabulary),
 		],
-		personas: [
-			...(response.personas ?? []).map(toTaxonomyTerm),
-			NO_PERSONA,
+		rows: [
+			...(response.rowCategories ?? []).map(toTaxonomyTerm),
+			getUncategorizedTerm(rowVocabulary),
 		],
 		totalAssetCount: response.assetCount ?? 0,
 	};
@@ -73,9 +90,17 @@ export function toMatrixData(response: ContentCoverageResponse): MatrixData {
  * (LPD-96935).
  */
 export const ContentCoverageServiceImpl: ContentCoverageService = {
-	async getMatrix(cmpProjectObjectEntryId: string): Promise<MatrixData> {
+	async getMatrix(
+		cmpProjectObjectEntryId: string,
+		axes: ContentCoverageAxes
+	): Promise<MatrixData> {
+		const searchParams = new URLSearchParams({
+			columnVocabularyId: String(axes.columnVocabulary.id),
+			rowVocabularyId: String(axes.rowVocabulary.id),
+		});
+
 		const response = await fetch(
-			`/o/headless-cmp/v1.0/projects/${cmpProjectObjectEntryId}/content-coverage`
+			`/o/headless-cmp/v1.0/projects/${cmpProjectObjectEntryId}/content-coverage?${searchParams}`
 		);
 
 		if (!response.ok) {
@@ -84,6 +109,6 @@ export const ContentCoverageServiceImpl: ContentCoverageService = {
 			);
 		}
 
-		return toMatrixData(await response.json());
+		return toMatrixData(await response.json(), axes);
 	},
 };

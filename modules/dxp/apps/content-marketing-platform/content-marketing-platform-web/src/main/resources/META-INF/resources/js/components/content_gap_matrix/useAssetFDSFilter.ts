@@ -11,20 +11,46 @@ import {
 import {useLiferayState} from '@liferay/frontend-js-state-web/react';
 import {useCallback, useMemo} from 'react';
 
-import {MatrixData, TaxonomyTerm, UNCATEGORIZED_ID} from './types';
+import {
+	MatrixData,
+	MatrixVocabulary,
+	TaxonomyTerm,
+	UNCATEGORIZED_ID,
+	getAxisLabel,
+} from './types';
 import {isSentinel} from './utils';
 
 /**
- * The related-assets data set's vocabulary-scoped category filters (added in
- * LPD-97796). The matrix writes the persona and funnel stage to these as
- * SEPARATE filters so their clauses are AND'd — a cell then matches only the
- * assets tagged with that persona AND that funnel stage. Values within a single
- * filter are OR'd, so the older combined "taxonomyCategoryIds" filter cannot
- * express the AND; the matrix leaves it untouched for manual filtering.
+ * The related-assets data set's matrix axis category filters. The matrix writes
+ * the row and the column category to these as SEPARATE filters so their clauses
+ * are AND'd — a cell then matches only the assets tagged with the row category
+ * AND the column category, even when both axes show the same vocabulary. Values
+ * within a single filter are OR'd, so the combined "taxonomyCategoryIds" filter
+ * cannot express the AND; the matrix leaves it untouched for manual filtering.
+ * Each axis has one filter for public vocabularies and one for internal ones,
+ * since the search index keeps their categories in separate fields.
  */
-const PERSONA_FILTER_ID = 'cmpPersonaCategoryIds';
+const COLUMN_FILTER_IDS = {
+	internal: 'cmpColumnInternalCategoryIds',
+	public: 'cmpColumnCategoryIds',
+};
 
-const FUNNEL_STAGE_FILTER_ID = 'cmpFunnelStageCategoryIds';
+const ROW_FILTER_IDS = {
+	internal: 'cmpRowInternalCategoryIds',
+	public: 'cmpRowCategoryIds',
+};
+
+const AXIS_FILTER_IDS = [
+	...Object.values(COLUMN_FILTER_IDS),
+	...Object.values(ROW_FILTER_IDS),
+];
+
+function getFDSFilterId(
+	fdsFilterIds: {internal: string; public: string},
+	vocabulary: MatrixVocabulary
+): string {
+	return vocabulary.internal ? fdsFilterIds.internal : fdsFilterIds.public;
+}
 
 type FDSFilterSelectedData = {
 	exclude: boolean;
@@ -119,6 +145,15 @@ function getFDSFilteredTermId(
 	return String(selectedItems[0].value);
 }
 
+function deactivateFDSFilter(fdsFilter: IBaseFilterState): IBaseFilterState {
+	return {
+		...fdsFilter,
+		active: false,
+		odataFilterString: undefined,
+		selectedData: undefined,
+	};
+}
+
 /**
  * Bridges the matrix to the project's asset data set: it writes to the data
  * set's own state atom, resolved by its id, and reads back which categories are
@@ -126,23 +161,26 @@ function getFDSFilteredTermId(
  */
 export function useAssetFDSFilter(
 	assetFDSId: string,
-	data: MatrixData
+	data: MatrixData,
+	{
+		columnVocabulary,
+		rowVocabulary,
+	}: {columnVocabulary: MatrixVocabulary; rowVocabulary: MatrixVocabulary}
 ): {
 
 	/**
-	 * Filters the project's asset data set by a persona and a funnel-stage
-	 * category.
+	 * Filters the project's asset data set by a row and a column category.
 	 */
-	applyFilter: (persona: TaxonomyTerm, funnelStage: TaxonomyTerm) => void;
+	applyFilter: (row: TaxonomyTerm, column: TaxonomyTerm) => void;
 
 	/**
-	 * The filtered funnel stage's category id, UNCATEGORIZED_ID when the filter
-	 * excludes every funnel stage, or null when the data set is not filtered to a
-	 * single cell.
+	 * The filtered column's category id, UNCATEGORIZED_ID when the filter
+	 * excludes every category of the column axis, or null when the data set is
+	 * not filtered to a single cell.
 	 */
-	filteredFunnelStageId: string | null;
+	filteredColumnId: string | null;
 
-	filteredPersonaId: string | null;
+	filteredRowId: string | null;
 } {
 	const assetFDSAtom = useMemo(
 		() => getOrCreateFDSAtom({fdsName: assetFDSId}),
@@ -152,16 +190,31 @@ export function useAssetFDSFilter(
 	const [assetFDSState, setAssetFDSState] =
 		useLiferayState<IFDSState>(assetFDSAtom);
 
+	const columnFDSFilterId = getFDSFilterId(
+		COLUMN_FILTER_IDS,
+		columnVocabulary
+	);
+	const rowFDSFilterId = getFDSFilterId(ROW_FILTER_IDS, rowVocabulary);
+
 	const applyFilter = useCallback(
-		(persona: TaxonomyTerm, funnelStage: TaxonomyTerm) => {
-			const selectedDataByFDSFilterId = new Map([
+		(row: TaxonomyTerm, column: TaxonomyTerm) => {
+			const fdsFilterValuesByFDSFilterId = new Map([
 				[
-					FUNNEL_STAGE_FILTER_ID,
-					getFDSFilterSelectedData(funnelStage, data.funnelStages),
+					columnFDSFilterId,
+					{
+						label: getAxisLabel(columnVocabulary),
+						selectedData: getFDSFilterSelectedData(
+							column,
+							data.columns
+						),
+					},
 				],
 				[
-					PERSONA_FILTER_ID,
-					getFDSFilterSelectedData(persona, data.personas),
+					rowFDSFilterId,
+					{
+						label: getAxisLabel(rowVocabulary),
+						selectedData: getFDSFilterSelectedData(row, data.rows),
+					},
 				],
 			]);
 
@@ -169,44 +222,90 @@ export function useAssetFDSFilter(
 				...assetFDSState,
 				filters: (assetFDSState?.filters ?? []).map(
 					(fdsFilter: IBaseFilterState) => {
-						if (!selectedDataByFDSFilterId.has(fdsFilter.id)) {
-							return fdsFilter;
+						const fdsFilterValues =
+							fdsFilterValuesByFDSFilterId.get(fdsFilter.id);
+
+						if (!fdsFilterValues) {
+							return AXIS_FILTER_IDS.includes(fdsFilter.id)
+								? deactivateFDSFilter(fdsFilter)
+								: fdsFilter;
 						}
 
-						const selectedData = selectedDataByFDSFilterId.get(
-							fdsFilter.id
-						);
+						const {label, selectedData} = fdsFilterValues;
 
 						if (!selectedData) {
-							return {
-								...fdsFilter,
-								active: false,
-								odataFilterString: undefined,
-								selectedData: undefined,
-							};
+							return deactivateFDSFilter(fdsFilter);
 						}
 
-						return {...fdsFilter, active: true, selectedData};
+						return {
+							...fdsFilter,
+							active: true,
+							label,
+							selectedData,
+						};
 					}
 				),
 			});
 		},
-		[assetFDSState, data, setAssetFDSState]
+		[
+			assetFDSState,
+			columnFDSFilterId,
+			columnVocabulary,
+			data,
+			rowFDSFilterId,
+			rowVocabulary,
+			setAssetFDSState,
+		]
 	);
 
 	const fdsFilters = assetFDSState?.filters ?? [];
 
-	const filteredFunnelStageId = getFDSFilteredTermId(
+	const filteredColumnId = getFDSFilteredTermId(
 		fdsFilters,
-		FUNNEL_STAGE_FILTER_ID,
-		data.funnelStages
+		columnFDSFilterId,
+		data.columns
 	);
 
-	const filteredPersonaId = getFDSFilteredTermId(
+	const filteredRowId = getFDSFilteredTermId(
 		fdsFilters,
-		PERSONA_FILTER_ID,
-		data.personas
+		rowFDSFilterId,
+		data.rows
 	);
 
-	return {applyFilter, filteredFunnelStageId, filteredPersonaId};
+	return {applyFilter, filteredColumnId, filteredRowId};
+}
+
+/**
+ * Deactivates both axis filters of the project's asset data set. Used when an
+ * axis switches to another vocabulary, since the filtered categories no longer
+ * belong to the matrix.
+ */
+export function useClearAssetFDSFilter(assetFDSId: string): () => void {
+	const assetFDSAtom = useMemo(
+		() => getOrCreateFDSAtom({fdsName: assetFDSId}),
+		[assetFDSId]
+	);
+
+	const [assetFDSState, setAssetFDSState] =
+		useLiferayState<IFDSState>(assetFDSAtom);
+
+	return useCallback(() => {
+		const fdsFilters = assetFDSState?.filters ?? [];
+
+		const isActiveAxisFDSFilter = (fdsFilter: IBaseFilterState) =>
+			fdsFilter.active && AXIS_FILTER_IDS.includes(fdsFilter.id);
+
+		if (!fdsFilters.some(isActiveAxisFDSFilter)) {
+			return;
+		}
+
+		setAssetFDSState({
+			...assetFDSState,
+			filters: fdsFilters.map((fdsFilter: IBaseFilterState) =>
+				isActiveAxisFDSFilter(fdsFilter)
+					? deactivateFDSFilter(fdsFilter)
+					: fdsFilter
+			),
+		});
+	}, [assetFDSState, setAssetFDSState]);
 }

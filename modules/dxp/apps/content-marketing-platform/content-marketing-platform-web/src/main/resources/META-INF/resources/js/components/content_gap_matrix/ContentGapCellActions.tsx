@@ -11,8 +11,8 @@ interface ContentGapCellActionsProps {
 	onFilter: () => void;
 
 	/**
-	 * Left out on the uncategorized cells: their assets have no persona or no
-	 * funnel stage to generate content for.
+	 * Left out on the uncategorized cells, whose assets have no category to
+	 * generate content for, and on axes other than persona and funnel stage.
 	 */
 	onGenerate?: () => void;
 }
