@@ -1,41 +1,6 @@
 components:
     schemas:
-        ContentCoverage:
-            properties:
-                assetCount:
-                    format: int64
-                    readOnly: true
-                    type: integer
-                contentCoverageEntries:
-                    items:
-                        $ref: "#/components/schemas/ContentCoverageEntry"
-                    readOnly: true
-                    type: array
-                funnelStages:
-                    items:
-                        $ref: "#/components/schemas/FunnelStage"
-                    readOnly: true
-                    type: array
-                personas:
-                    items:
-                        $ref: "#/components/schemas/Persona"
-                    readOnly: true
-                    type: array
-        ContentCoverageEntry:
-            properties:
-                assetCount:
-                    format: int64
-                    readOnly: true
-                    type: integer
-                funnelStageId:
-                    format: int64
-                    readOnly: true
-                    type: integer
-                personaId:
-                    format: int64
-                    readOnly: true
-                    type: integer
-        FunnelStage:
+        ColumnCategory:
             properties:
                 description:
                     readOnly: true
@@ -50,7 +15,42 @@ components:
                 name:
                     readOnly: true
                     type: string
-        Persona:
+        ContentCoverage:
+            properties:
+                assetCount:
+                    format: int64
+                    readOnly: true
+                    type: integer
+                columnCategories:
+                    items:
+                        $ref: "#/components/schemas/ColumnCategory"
+                    readOnly: true
+                    type: array
+                contentCoverageEntries:
+                    items:
+                        $ref: "#/components/schemas/ContentCoverageEntry"
+                    readOnly: true
+                    type: array
+                rowCategories:
+                    items:
+                        $ref: "#/components/schemas/RowCategory"
+                    readOnly: true
+                    type: array
+        ContentCoverageEntry:
+            properties:
+                assetCount:
+                    format: int64
+                    readOnly: true
+                    type: integer
+                columnCategoryId:
+                    format: int64
+                    readOnly: true
+                    type: integer
+                rowCategoryId:
+                    format: int64
+                    readOnly: true
+                    type: integer
+        RowCategory:
             properties:
                 description:
                     readOnly: true
@@ -153,6 +153,16 @@ paths:
                 -   in: path
                     name: projectId
                     required: true
+                    schema:
+                        format: int64
+                        type: integer
+                -   in: query
+                    name: columnVocabularyId
+                    schema:
+                        format: int64
+                        type: integer
+                -   in: query
+                    name: rowVocabularyId
                     schema:
                         format: int64
                         type: integer
