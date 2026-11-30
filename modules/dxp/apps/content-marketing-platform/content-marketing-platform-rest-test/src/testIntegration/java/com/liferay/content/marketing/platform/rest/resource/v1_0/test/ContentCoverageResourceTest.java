@@ -10,10 +10,10 @@ import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.content.marketing.platform.rest.client.dto.v1_0.ColumnCategory;
 import com.liferay.content.marketing.platform.rest.client.dto.v1_0.ContentCoverage;
 import com.liferay.content.marketing.platform.rest.client.dto.v1_0.ContentCoverageEntry;
-import com.liferay.content.marketing.platform.rest.client.dto.v1_0.FunnelStage;
-import com.liferay.content.marketing.platform.rest.client.dto.v1_0.Persona;
+import com.liferay.content.marketing.platform.rest.client.dto.v1_0.RowCategory;
 import com.liferay.content.marketing.platform.rest.resource.v1_0.test.util.CMPLicenseTestUtil;
 import com.liferay.content.marketing.platform.test.util.CMPTestUtil;
 import com.liferay.depot.constants.DepotConstants;
@@ -167,7 +167,7 @@ public class ContentCoverageResourceTest
 
 		ContentCoverage actualContentCoverage =
 			contentCoverageResource.getProjectContentCoverage(
-				objectEntry.getObjectEntryId());
+				objectEntry.getObjectEntryId(), null, null);
 
 		JSONAssert.assertEquals(
 			expectedContentCoverage.toString(),
@@ -207,13 +207,13 @@ public class ContentCoverageResourceTest
 			assertHttpResponseStatusCode(
 				400,
 				contentCoverageResource.getProjectContentCoverageHttpResponse(
-					cmpProjectObjectEntry.getObjectEntryId()));
+					cmpProjectObjectEntry.getObjectEntryId(), null, null));
 		}
 
 		assertHttpResponseStatusCode(
 			200,
 			contentCoverageResource.getProjectContentCoverageHttpResponse(
-				cmpProjectObjectEntry.getObjectEntryId()));
+				cmpProjectObjectEntry.getObjectEntryId(), null, null));
 	}
 
 	private void _testGetProjectContentCoverageWithFunnelStages()
@@ -393,7 +393,7 @@ public class ContentCoverageResourceTest
 		assertHttpResponseStatusCode(
 			404,
 			contentCoverageResource.getProjectContentCoverageHttpResponse(
-				RandomTestUtil.randomLong()));
+				RandomTestUtil.randomLong(), null, null));
 	}
 
 	private void _testGetProjectContentCoverageWithStatuses() throws Exception {
@@ -494,17 +494,31 @@ public class ContentCoverageResourceTest
 
 	private ContentCoverage _toContentCoverage(
 		long assetCount, ContentCoverageEntry[] contentCoverageEntries,
-		AssetCategory[] funnelStageAssetCategories,
-		AssetCategory[] personaAssetCategories) {
+		AssetCategory[] columnAssetCategories,
+		AssetCategory[] rowAssetCategories) {
 
 		ContentCoverage contentCoverage = new ContentCoverage();
 
 		contentCoverage.setAssetCount(assetCount);
+		contentCoverage.setColumnCategories(
+			TransformUtil.transform(
+				columnAssetCategories,
+				assetCategory -> new ColumnCategory() {
+					{
+						description = assetCategory.getDescription(
+							LocaleUtil.getDefault());
+						externalReferenceCode =
+							assetCategory.getExternalReferenceCode();
+						id = assetCategory.getCategoryId();
+						name = assetCategory.getTitle(LocaleUtil.getDefault());
+					}
+				},
+				ColumnCategory.class));
 		contentCoverage.setContentCoverageEntries(contentCoverageEntries);
-		contentCoverage.setFunnelStages(
+		contentCoverage.setRowCategories(
 			TransformUtil.transform(
-				funnelStageAssetCategories,
-				assetCategory -> new FunnelStage() {
+				rowAssetCategories,
+				assetCategory -> new RowCategory() {
 					{
 						description = assetCategory.getDescription(
 							LocaleUtil.getDefault());
@@ -514,33 +528,19 @@ public class ContentCoverageResourceTest
 						name = assetCategory.getTitle(LocaleUtil.getDefault());
 					}
 				},
-				FunnelStage.class));
-		contentCoverage.setPersonas(
-			TransformUtil.transform(
-				personaAssetCategories,
-				assetCategory -> new Persona() {
-					{
-						description = assetCategory.getDescription(
-							LocaleUtil.getDefault());
-						externalReferenceCode =
-							assetCategory.getExternalReferenceCode();
-						id = assetCategory.getCategoryId();
-						name = assetCategory.getTitle(LocaleUtil.getDefault());
-					}
-				},
-				Persona.class));
+				RowCategory.class));
 
 		return contentCoverage;
 	}
 
 	private ContentCoverageEntry _toContentCoverageEntry(
-		long assetCount, long funnelStageId, long personaId) {
+		long assetCount, long columnCategoryId, long rowCategoryId) {
 
 		ContentCoverageEntry contentCoverageEntry = new ContentCoverageEntry();
 
 		contentCoverageEntry.setAssetCount(assetCount);
-		contentCoverageEntry.setFunnelStageId(funnelStageId);
-		contentCoverageEntry.setPersonaId(personaId);
+		contentCoverageEntry.setColumnCategoryId(columnCategoryId);
+		contentCoverageEntry.setRowCategoryId(rowCategoryId);
 
 		return contentCoverageEntry;
 	}
