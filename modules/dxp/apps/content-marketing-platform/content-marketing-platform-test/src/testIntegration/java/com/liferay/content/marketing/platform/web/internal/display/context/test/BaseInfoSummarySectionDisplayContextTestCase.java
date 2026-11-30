@@ -9,6 +9,7 @@ import com.liferay.content.marketing.platform.test.util.CMPTestUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.info.constants.InfoDisplayWebKeys;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -32,7 +33,7 @@ public abstract class BaseInfoSummarySectionDisplayContextTestCase {
 
 	@Before
 	public void setUp() throws Exception {
-		CMPTestUtil.getOrAddGroup(
+		_group = CMPTestUtil.getOrAddGroup(
 			BaseInfoSummarySectionDisplayContextTestCase.class);
 
 		cmpProjectObjectEntry = CMPTestUtil.addCMPProjectObjectEntry();
@@ -56,6 +57,7 @@ public abstract class BaseInfoSummarySectionDisplayContextTestCase {
 				setPermissionChecker(
 					PermissionCheckerFactoryUtil.create(
 						TestPropsValues.getUser()));
+				setSiteGroupId(_group.getGroupId());
 			}
 		};
 
@@ -75,5 +77,7 @@ public abstract class BaseInfoSummarySectionDisplayContextTestCase {
 
 	protected ObjectEntry cmpProjectObjectEntry;
 	protected ThemeDisplay themeDisplay;
+
+	private Group _group;
 
 }

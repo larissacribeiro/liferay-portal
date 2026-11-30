@@ -28,8 +28,11 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.Serializable;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
+import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -85,14 +88,18 @@ public class ViewProjectInfoSummarySectionDisplayContextTest
 
 		Map<String, Object> properties = getProperties(cmpProjectObjectEntry);
 
+		List<Map<String, Object>> vocabularyMaps =
+			(List<Map<String, Object>>)properties.remove("vocabularies");
+
+		_assertVocabularyMap("Personas", vocabularyMaps.get(0));
+		_assertVocabularyMap("Funnel Stage", vocabularyMaps.get(1));
+
 		JSONAssert.assertEquals(
 			JSONUtil.put(
 				"cmpProjectObjectEntryId",
 				cmpProjectObjectEntry.getObjectEntryId()
 			).put(
 				"dueDate", "2026-01-31"
-			).put(
-				"funnelStages", new String[0]
 			).put(
 				"hasUpdatePermission", true
 			).put(
@@ -104,8 +111,6 @@ public class ViewProjectInfoSummarySectionDisplayContextTest
 				).put(
 					"name", user1.getFullName()
 				)
-			).put(
-				"personas", new String[0]
 			).put(
 				"sponsor",
 				JSONUtil.put(
@@ -164,6 +169,14 @@ public class ViewProjectInfoSummarySectionDisplayContextTest
 		return httpServletRequest.getAttribute(
 			"com.liferay.content.marketing.platform.web.internal.display." +
 				"context.ViewProjectInfoSummarySectionDisplayContext");
+	}
+
+	private void _assertVocabularyMap(
+		String name, Map<String, Object> vocabularyMap) {
+
+		Assert.assertEquals(
+			Collections.emptyList(), vocabularyMap.get("categories"));
+		Assert.assertEquals(name, vocabularyMap.get("name"));
 	}
 
 	@Inject

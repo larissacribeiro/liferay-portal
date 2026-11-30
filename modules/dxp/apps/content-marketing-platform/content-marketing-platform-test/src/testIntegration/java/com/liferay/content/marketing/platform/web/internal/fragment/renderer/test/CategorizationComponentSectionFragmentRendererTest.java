@@ -6,11 +6,12 @@
 package com.liferay.content.marketing.platform.web.internal.fragment.renderer.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.content.marketing.platform.test.util.CMPTestUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
-import com.liferay.portal.kernel.json.JSONFactoryUtil;
-import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -39,26 +40,27 @@ public class CategorizationComponentSectionFragmentRendererTest
 
 	@Test
 	public void testGetProps() throws Exception {
-		AssertUtils.assertEquals(
-			HashMapBuilder.<String, Object>put(
-				"cmsGroupId", themeDisplay.getScopeGroupId()
-			).put(
-				"funnelStagesVocabularyERC", "L_CMP_FUNNEL_STAGE"
-			).put(
-				"hasUpdatePermission", true
-			).put(
-				"objectEntryKeywords", new String[0]
-			).put(
-				"personasVocabularyERC", "L_CMP_PERSONAS"
-			).put(
-				"projectGroupId", cmpProjectObjectEntry.getGroupId()
-			).put(
-				"selectedFunnelStageCategories",
-				JSONFactoryUtil.createJSONArray()
-			).put(
-				"selectedPersonaCategories", JSONFactoryUtil.createJSONArray()
-			).build(),
-			getProps());
+		Group group = CMPTestUtil.getOrAddGroup(
+			CategorizationComponentSectionFragmentRendererTest.class);
+
+		themeDisplay.setSiteGroupId(group.getGroupId());
+
+		Map<String, Object> props = getProps();
+
+		Assert.assertEquals(
+			themeDisplay.getScopeGroupId(), props.get("cmsGroupId"));
+		Assert.assertTrue((boolean)props.get("hasUpdatePermission"));
+		Assert.assertArrayEquals(
+			new String[0], (String[])props.get("objectEntryKeywords"));
+		Assert.assertEquals(
+			cmpProjectObjectEntry.getGroupId(), props.get("projectGroupId"));
+
+		JSONArray vocabulariesJSONArray = (JSONArray)props.get("vocabularies");
+
+		_assertVocabularyJSONObject(
+			"L_CMP_PERSONAS", vocabulariesJSONArray.getJSONObject(0));
+		_assertVocabularyJSONObject(
+			"L_CMP_FUNNEL_STAGE", vocabulariesJSONArray.getJSONObject(1));
 	}
 
 	@Test
@@ -75,6 +77,19 @@ public class CategorizationComponentSectionFragmentRendererTest
 	@Override
 	protected FragmentRenderer getFragmentRenderer() {
 		return _fragmentRenderer;
+	}
+
+	private void _assertVocabularyJSONObject(
+		String externalReferenceCode, JSONObject vocabularyJSONObject) {
+
+		Assert.assertEquals(
+			externalReferenceCode,
+			vocabularyJSONObject.getString("externalReferenceCode"));
+
+		JSONArray selectedCategoriesJSONArray =
+			vocabularyJSONObject.getJSONArray("selectedCategories");
+
+		Assert.assertEquals(0, selectedCategoriesJSONArray.length());
 	}
 
 	@Inject(
