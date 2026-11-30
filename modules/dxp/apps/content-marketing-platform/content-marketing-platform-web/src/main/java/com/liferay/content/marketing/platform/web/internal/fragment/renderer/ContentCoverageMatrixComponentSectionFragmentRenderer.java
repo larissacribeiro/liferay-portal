@@ -5,11 +5,10 @@
 
 package com.liferay.content.marketing.platform.web.internal.fragment.renderer;
 
-import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
-import com.liferay.asset.kernel.service.AssetCategoryLocalService;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.asset.kernel.model.AssetVocabularyConstants;
 import com.liferay.content.marketing.platform.web.internal.util.ActionUtil;
+import com.liferay.content.marketing.platform.web.internal.util.AssetVocabularyUtil;
 import com.liferay.content.marketing.platform.web.internal.util.ObjectEntryUtil;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
@@ -17,6 +16,9 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -132,50 +134,44 @@ public class ContentCoverageMatrixComponentSectionFragmentRenderer
 					themeDisplay.getURLCurrent());
 			}
 		).put(
-			"hasFunnelStagesOrPersonas",
+			"vocabularies",
 			() -> {
-				AssetVocabulary funnelStageAssetVocabulary =
-					_assetVocabularyLocalService.
-						fetchAssetVocabularyByExternalReferenceCode(
-							"L_CMP_FUNNEL_STAGE",
-							themeDisplay.getSiteGroupId());
-				AssetVocabulary personasAssetVocabulary =
-					_assetVocabularyLocalService.
-						fetchAssetVocabularyByExternalReferenceCode(
-							"L_CMP_PERSONAS", themeDisplay.getSiteGroupId());
+				JSONArray jsonArray = _jsonFactory.createJSONArray();
 
-				for (AssetCategory assetCategory :
-						_assetCategoryLocalService.getCategories(
-							objectEntry.getModelClassName(),
-							objectEntry.getObjectEntryId())) {
+				for (AssetVocabulary assetVocabulary :
+						AssetVocabularyUtil.getProjectAssetVocabularies(
+							objectEntry, themeDisplay)) {
 
-					if (((funnelStageAssetVocabulary != null) &&
-						 (assetCategory.getVocabularyId() ==
-							 funnelStageAssetVocabulary.getVocabularyId())) ||
-						((personasAssetVocabulary != null) &&
-						 (assetCategory.getVocabularyId() ==
-							 personasAssetVocabulary.getVocabularyId()))) {
-
-						return true;
-					}
+					jsonArray.put(
+						JSONUtil.put(
+							"externalReferenceCode",
+							assetVocabulary.getExternalReferenceCode()
+						).put(
+							"id", assetVocabulary.getVocabularyId()
+						).put(
+							"internal",
+							assetVocabulary.getVisibilityType() ==
+								AssetVocabularyConstants.
+									VISIBILITY_TYPE_INTERNAL
+						).put(
+							"name",
+							assetVocabulary.getTitle(themeDisplay.getLocale())
+						));
 				}
 
-				return false;
+				return jsonArray;
 			}
 		).build();
 	}
-
-	@Reference
-	private AssetCategoryLocalService _assetCategoryLocalService;
-
-	@Reference
-	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private HtmlParser _htmlParser;
+
+	@Reference
+	private JSONFactory _jsonFactory;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
