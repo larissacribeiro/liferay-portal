@@ -25,33 +25,79 @@ const mockFunnelStages = [
 	{id: 4, name: 'Consideration'},
 ];
 
+const mockIndustries = [{id: 5, name: 'Public Sector'}];
+
+function getVocabularies({
+	funnelStages = [],
+	industries = [],
+	personas = [],
+}: {
+	funnelStages?: typeof mockFunnelStages;
+	industries?: typeof mockIndustries;
+	personas?: typeof mockPersonas;
+} = {}) {
+	return [
+		{
+			externalReferenceCode: 'L_CMP_PERSONAS',
+			id: 101,
+			name: 'Personas',
+			selectedCategories: personas,
+		},
+		{
+			externalReferenceCode: 'L_CMP_FUNNEL_STAGE',
+			id: 102,
+			name: 'Funnel Stage',
+			selectedCategories: funnelStages,
+		},
+		{
+			externalReferenceCode: 'INDUSTRY',
+			id: 103,
+			name: 'Industry',
+			selectedCategories: industries,
+		},
+	];
+}
+
 describe('Categorization', () => {
 	it('renders the categorization header', () => {
 		const {getByText} = render(
 			<Categorization
 				cmsGroupId={0}
-				funnelStagesVocabularyERC="L_CMP_FUNNEL_STAGE"
 				hasUpdatePermission={true}
 				objectEntryKeywords={[]}
-				personasVocabularyERC="L_CMP_PERSONAS"
-				selectedFunnelStageCategories={[]}
-				selectedPersonaCategories={[]}
+				vocabularies={getVocabularies()}
 			/>
 		);
 
 		expect(getByText('categorization')).toBeInTheDocument();
 	});
 
-	it('renders initial persona and funnel stage categories as chips', () => {
+	it('renders one field per vocabulary available to the project', () => {
 		const {getByText} = render(
 			<Categorization
 				cmsGroupId={0}
-				funnelStagesVocabularyERC="L_CMP_FUNNEL_STAGE"
 				hasUpdatePermission={true}
 				objectEntryKeywords={[]}
-				personasVocabularyERC="L_CMP_PERSONAS"
-				selectedFunnelStageCategories={mockFunnelStages}
-				selectedPersonaCategories={mockPersonas}
+				vocabularies={getVocabularies()}
+			/>
+		);
+
+		expect(getByText('personas')).toBeInTheDocument();
+		expect(getByText('funnel-stages')).toBeInTheDocument();
+		expect(getByText('Industry')).toBeInTheDocument();
+	});
+
+	it('renders the initial categories of every vocabulary as chips', () => {
+		const {getByText} = render(
+			<Categorization
+				cmsGroupId={0}
+				hasUpdatePermission={true}
+				objectEntryKeywords={[]}
+				vocabularies={getVocabularies({
+					funnelStages: mockFunnelStages,
+					industries: mockIndustries,
+					personas: mockPersonas,
+				})}
 			/>
 		);
 
@@ -59,18 +105,20 @@ describe('Categorization', () => {
 		expect(getByText('Champion')).toBeInTheDocument();
 		expect(getByText('Awareness')).toBeInTheDocument();
 		expect(getByText('Consideration')).toBeInTheDocument();
+		expect(getByText('Public Sector')).toBeInTheDocument();
 	});
 
-	it('renders one hidden input per category ID from both selectors', () => {
+	it('renders one hidden input per category ID from every vocabulary', () => {
 		const {container} = render(
 			<Categorization
 				cmsGroupId={0}
-				funnelStagesVocabularyERC="L_CMP_FUNNEL_STAGE"
 				hasUpdatePermission={true}
 				objectEntryKeywords={[]}
-				personasVocabularyERC="L_CMP_PERSONAS"
-				selectedFunnelStageCategories={mockFunnelStages}
-				selectedPersonaCategories={mockPersonas}
+				vocabularies={getVocabularies({
+					funnelStages: mockFunnelStages,
+					industries: mockIndustries,
+					personas: mockPersonas,
+				})}
 			/>
 		);
 
@@ -78,25 +126,20 @@ describe('Categorization', () => {
 			'input[name="assetCategoryIds"]'
 		);
 
-		expect(hiddenInputs).toHaveLength(4);
-
 		const values = Array.from(hiddenInputs).map(
 			(input) => (input as HTMLInputElement).value
 		);
 
-		expect(values).toEqual(['1', '2', '3', '4']);
+		expect(values).toEqual(['1', '2', '3', '4', '5']);
 	});
 
 	it('renders no hidden inputs when no categories are selected', () => {
 		const {container} = render(
 			<Categorization
 				cmsGroupId={0}
-				funnelStagesVocabularyERC="L_CMP_FUNNEL_STAGE"
 				hasUpdatePermission={true}
 				objectEntryKeywords={[]}
-				personasVocabularyERC="L_CMP_PERSONAS"
-				selectedFunnelStageCategories={[]}
-				selectedPersonaCategories={[]}
+				vocabularies={getVocabularies()}
 			/>
 		);
 

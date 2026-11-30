@@ -9,12 +9,6 @@ import React from 'react';
 
 import VocabularyMultiSelect from '../../js/components/VocabularyMultiSelect';
 
-jest.mock('../../js/utils/api', () => ({
-	getVocabularyByExternalReferenceCode: jest
-		.fn()
-		.mockResolvedValue({data: {id: 42}}),
-}));
-
 beforeEach(() => {
 	global.fetch = jest.fn().mockResolvedValue({
 		json: () => Promise.resolve({id: 42}),
@@ -37,7 +31,7 @@ describe('VocabularyMultiSelect', () => {
 				onChange={onChange}
 				placeholder="Add Personas"
 				value={mockCategories}
-				vocabularyERC="L_CMP_PERSONAS"
+				vocabularyId={42}
 			/>
 		);
 
@@ -54,7 +48,7 @@ describe('VocabularyMultiSelect', () => {
 				onChange={jest.fn()}
 				placeholder="Add Personas"
 				value={mockCategories}
-				vocabularyERC="L_CMP_PERSONAS"
+				vocabularyId={42}
 			/>
 		);
 
@@ -71,7 +65,7 @@ describe('VocabularyMultiSelect', () => {
 				onChange={jest.fn()}
 				placeholder="Add Personas"
 				value={mockCategories}
-				vocabularyERC="L_CMP_PERSONAS"
+				vocabularyId={42}
 			/>
 		);
 
@@ -87,7 +81,7 @@ describe('VocabularyMultiSelect', () => {
 				onChange={jest.fn()}
 				placeholder="Add Personas"
 				value={[]}
-				vocabularyERC="L_CMP_PERSONAS"
+				vocabularyId={42}
 			/>
 		);
 

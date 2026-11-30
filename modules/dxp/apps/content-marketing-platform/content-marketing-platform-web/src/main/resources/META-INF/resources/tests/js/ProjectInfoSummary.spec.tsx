@@ -17,20 +17,31 @@ const mockStates = [
 const mockManager = {image: '', name: 'Manager Name'};
 const mockSponsor = {image: '', name: 'Sponsor Name'};
 
+const EMPTY_VOCABULARIES = [
+	{categories: [], name: 'Personas'},
+	{categories: [], name: 'Funnel Stage'},
+	{categories: [], name: 'Industry'},
+];
+
+const FILLED_VOCABULARIES = [
+	{categories: ['Decision Maker', 'Champion'], name: 'Personas'},
+	{categories: ['Awareness', 'Consideration'], name: 'Funnel Stage'},
+	{categories: ['Public Sector'], name: 'Industry'},
+];
+
 describe('ProjectInfoSummary', () => {
 	it('renders with props', () => {
 		const {getByText} = render(
 			<ProjectInfoSummary
 				cmpProjectObjectEntryId="123"
 				dueDate="2023-12-31"
-				funnelStages={[]}
 				hasUpdatePermission
 				initialState="notStarted"
 				manager={mockManager}
-				personas={[]}
 				sponsor={mockSponsor}
 				states={mockStates}
 				tags={['tag1', 'tag2']}
+				vocabularies={EMPTY_VOCABULARIES}
 			/>
 		);
 
@@ -43,19 +54,18 @@ describe('ProjectInfoSummary', () => {
 		expect(screen.getByRole('combobox')).not.toHaveClass('disabled');
 	});
 
-	it('renders personas and funnel stages as chips', () => {
+	it('renders the categories of every vocabulary as chips', () => {
 		const {getByText} = render(
 			<ProjectInfoSummary
 				cmpProjectObjectEntryId="123"
 				dueDate="2023-12-31"
-				funnelStages={['Awareness', 'Consideration']}
 				hasUpdatePermission
 				initialState="notStarted"
 				manager={mockManager}
-				personas={['Decision Maker', 'Champion']}
 				sponsor={mockSponsor}
 				states={mockStates}
 				tags={[]}
+				vocabularies={FILLED_VOCABULARIES}
 			/>
 		);
 
@@ -63,24 +73,25 @@ describe('ProjectInfoSummary', () => {
 		expect(getByText('Champion')).toBeInTheDocument();
 		expect(getByText('Awareness')).toBeInTheDocument();
 		expect(getByText('Consideration')).toBeInTheDocument();
+		expect(getByText('Public Sector')).toBeInTheDocument();
 	});
 
-	it('renders empty personas and funnel stages without chips', () => {
-		const {queryByText} = render(
+	it('renders a vocabulary without categories with its name and no chips', () => {
+		const {getByText, queryByText} = render(
 			<ProjectInfoSummary
 				cmpProjectObjectEntryId="123"
 				dueDate="2023-12-31"
-				funnelStages={[]}
 				hasUpdatePermission
 				initialState="notStarted"
 				manager={mockManager}
-				personas={[]}
 				sponsor={mockSponsor}
 				states={mockStates}
 				tags={[]}
+				vocabularies={EMPTY_VOCABULARIES}
 			/>
 		);
 
+		expect(getByText('Industry')).toBeInTheDocument();
 		expect(queryByText('Decision Maker')).not.toBeInTheDocument();
 		expect(queryByText('Awareness')).not.toBeInTheDocument();
 	});
@@ -90,14 +101,13 @@ describe('ProjectInfoSummary', () => {
 			<ProjectInfoSummary
 				cmpProjectObjectEntryId="123"
 				dueDate="2023-12-31"
-				funnelStages={[]}
 				hasUpdatePermission={false}
 				initialState="notStarted"
 				manager={mockManager}
-				personas={[]}
 				sponsor={mockSponsor}
 				states={mockStates}
 				tags={[]}
+				vocabularies={EMPTY_VOCABULARIES}
 			/>
 		);
 
