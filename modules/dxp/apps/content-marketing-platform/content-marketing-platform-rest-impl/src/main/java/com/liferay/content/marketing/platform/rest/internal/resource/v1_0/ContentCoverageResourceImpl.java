@@ -10,10 +10,10 @@ import com.liferay.asset.kernel.model.AssetCategoryModel;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.content.marketing.platform.rest.dto.v1_0.ColumnCategory;
 import com.liferay.content.marketing.platform.rest.dto.v1_0.ContentCoverage;
 import com.liferay.content.marketing.platform.rest.dto.v1_0.ContentCoverageEntry;
-import com.liferay.content.marketing.platform.rest.dto.v1_0.FunnelStage;
-import com.liferay.content.marketing.platform.rest.dto.v1_0.Persona;
+import com.liferay.content.marketing.platform.rest.dto.v1_0.RowCategory;
 import com.liferay.content.marketing.platform.rest.resource.v1_0.ContentCoverageResource;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectRelationship;
@@ -58,7 +58,8 @@ public class ContentCoverageResourceImpl
 	extends BaseContentCoverageResourceImpl {
 
 	@Override
-	public ContentCoverage getProjectContentCoverage(Long projectId)
+	public ContentCoverage getProjectContentCoverage(
+			Long projectId, Long columnVocabularyId, Long rowVocabularyId)
 		throws Exception {
 
 		CMPLicenseUtil.checkAppEnabled();
@@ -79,19 +80,19 @@ public class ContentCoverageResourceImpl
 			_assetCategoryService.getCategories(
 				objectEntry.getModelClassName(), projectId);
 
-		List<AssetCategory> funnelStageAssetCategories =
+		List<AssetCategory> columnAssetCategories =
 			_filterAssetCategoriesByVocabulary(
-				assetCategories, "L_CMP_FUNNEL_STAGE");
+				assetCategories, "L_CMP_FUNNEL_STAGE", columnVocabularyId);
 
-		List<Long> funnelStageAssetCategoryIds = _toAssetCategoryIds(
-			funnelStageAssetCategories);
+		List<Long> columnAssetCategoryIds = _toAssetCategoryIds(
+			columnAssetCategories);
 
-		List<AssetCategory> personaAssetCategories =
+		List<AssetCategory> rowAssetCategories =
 			_filterAssetCategoriesByVocabulary(
-				assetCategories, "L_CMP_PERSONAS");
+				assetCategories, "L_CMP_PERSONAS", rowVocabularyId);
 
-		List<Long> personaAssetCategoryIds = _toAssetCategoryIds(
-			personaAssetCategories);
+		List<Long> rowAssetCategoryIds = _toAssetCategoryIds(
+			rowAssetCategories);
 
 		SearchRequestBuilder searchRequestBuilder =
 			_searchRequestBuilderFactory.builder(
@@ -106,28 +107,23 @@ public class ContentCoverageResourceImpl
 					Field.STATUS, WorkflowConstants.STATUS_ANY)
 			);
 
-		if (!funnelStageAssetCategories.isEmpty() ||
-			!personaAssetCategories.isEmpty()) {
-
-			for (long funnelStageAssetCategoryId :
-					funnelStageAssetCategoryIds) {
-
-				for (long personaAssetCategoryId : personaAssetCategoryIds) {
+		if (!columnAssetCategories.isEmpty() || !rowAssetCategories.isEmpty()) {
+			for (long columnAssetCategoryId : columnAssetCategoryIds) {
+				for (long rowAssetCategoryId : rowAssetCategoryIds) {
 					BooleanQuery filterBooleanQuery =
 						QueriesUtil.booleanQuery();
 
 					_addAssetCategoryQueryClauses(
-						funnelStageAssetCategories, funnelStageAssetCategoryId,
+						columnAssetCategories, columnAssetCategoryId,
 						filterBooleanQuery);
 					_addAssetCategoryQueryClauses(
-						personaAssetCategories, personaAssetCategoryId,
+						rowAssetCategories, rowAssetCategoryId,
 						filterBooleanQuery);
 
 					searchRequestBuilder.addAggregation(
 						_aggregations.filter(
 							_getAggregationName(
-								funnelStageAssetCategoryId,
-								personaAssetCategoryId),
+								columnAssetCategoryId, rowAssetCategoryId),
 							filterBooleanQuery));
 				}
 			}
@@ -139,14 +135,33 @@ public class ContentCoverageResourceImpl
 		return new ContentCoverage() {
 			{
 				setAssetCount(searchResponse::getCount);
+				setColumnCategories(
+					() -> transformToArray(
+						columnAssetCategories,
+						assetCategory -> new ColumnCategory() {
+							{
+								setDescription(
+									() -> assetCategory.getDescription(
+										contextAcceptLanguage.
+											getPreferredLocale()));
+								setExternalReferenceCode(
+									assetCategory::getExternalReferenceCode);
+								setId(assetCategory::getCategoryId);
+								setName(
+									() -> assetCategory.getTitle(
+										contextAcceptLanguage.
+											getPreferredLocale()));
+							}
+						},
+						ColumnCategory.class));
 				setContentCoverageEntries(
 					() -> _toContentCoverageEntries(
-						funnelStageAssetCategoryIds, personaAssetCategoryIds,
+						columnAssetCategoryIds, rowAssetCategoryIds,
 						searchResponse));
-				setFunnelStages(
+				setRowCategories(
 					() -> transformToArray(
-						funnelStageAssetCategories,
-						assetCategory -> new FunnelStage() {
+						rowAssetCategories,
+						assetCategory -> new RowCategory() {
 							{
 								setDescription(
 									() -> assetCategory.getDescription(
@@ -161,26 +176,7 @@ public class ContentCoverageResourceImpl
 											getPreferredLocale()));
 							}
 						},
-						FunnelStage.class));
-				setPersonas(
-					() -> transformToArray(
-						personaAssetCategories,
-						assetCategory -> new Persona() {
-							{
-								setDescription(
-									() -> assetCategory.getDescription(
-										contextAcceptLanguage.
-											getPreferredLocale()));
-								setExternalReferenceCode(
-									assetCategory::getExternalReferenceCode);
-								setId(assetCategory::getCategoryId);
-								setName(
-									() -> assetCategory.getTitle(
-										contextAcceptLanguage.
-											getPreferredLocale()));
-							}
-						},
-						Persona.class));
+						RowCategory.class));
 			}
 		};
 	}
@@ -191,8 +187,8 @@ public class ContentCoverageResourceImpl
 
 		if (assetCategoryId != _UNDEFINED_ASSET_CATEGORY_ID) {
 			booleanQuery.addMustQueryClauses(
-				QueriesUtil.term(
-					Field.ASSET_INTERNAL_CATEGORY_IDS, assetCategoryId));
+				_createAssetCategoryIdsBooleanQuery(
+					String.valueOf(assetCategoryId)));
 
 			return;
 		}
@@ -202,13 +198,26 @@ public class ContentCoverageResourceImpl
 		}
 
 		booleanQuery.addMustNotQueryClauses(
-			_createTermsQuery(
-				Field.ASSET_INTERNAL_CATEGORY_IDS,
+			_createAssetCategoryIdsBooleanQuery(
 				transformToArray(
 					assetCategories,
 					assetCategory -> String.valueOf(
 						assetCategory.getCategoryId()),
 					String.class)));
+	}
+
+	private BooleanQuery _createAssetCategoryIdsBooleanQuery(
+		String... assetCategoryIds) {
+
+		BooleanQuery booleanQuery = QueriesUtil.booleanQuery();
+
+		booleanQuery.addShouldQueryClauses(
+			_createTermsQuery(Field.ASSET_CATEGORY_IDS, assetCategoryIds),
+			_createTermsQuery(
+				Field.ASSET_INTERNAL_CATEGORY_IDS, assetCategoryIds));
+		booleanQuery.setMinimumShouldMatch(1);
+
+		return booleanQuery;
 	}
 
 	private BooleanQuery _createLinkedObjectEntriesBooleanQuery(
@@ -247,11 +256,17 @@ public class ContentCoverageResourceImpl
 
 	private List<AssetCategory> _filterAssetCategoriesByVocabulary(
 		List<AssetCategory> assetCategories,
-		String assetVocabularyExternalReferenceCode) {
+		String defaultAssetVocabularyExternalReferenceCode,
+		Long assetVocabularyId) {
 
 		return ListUtil.filter(
 			assetCategories,
 			assetCategory -> {
+				if (assetVocabularyId != null) {
+					return Objects.equals(
+						assetCategory.getVocabularyId(), assetVocabularyId);
+				}
+
 				AssetVocabulary assetVocabulary =
 					_assetVocabularyLocalService.fetchAssetVocabulary(
 						assetCategory.getVocabularyId());
@@ -262,16 +277,15 @@ public class ContentCoverageResourceImpl
 
 				return Objects.equals(
 					assetVocabulary.getExternalReferenceCode(),
-					assetVocabularyExternalReferenceCode);
+					defaultAssetVocabularyExternalReferenceCode);
 			});
 	}
 
 	private String _getAggregationName(
-		long funnelStageAssetCategoryId, long personaAssetCategoryId) {
+		long columnAssetCategoryId, long rowAssetCategoryId) {
 
 		return StringBundler.concat(
-			funnelStageAssetCategoryId, StringPool.UNDERLINE,
-			personaAssetCategoryId);
+			columnAssetCategoryId, StringPool.UNDERLINE, rowAssetCategoryId);
 	}
 
 	private long[] _getRelatedCMPTaskObjectEntryIds(ObjectEntry objectEntry)
@@ -308,19 +322,18 @@ public class ContentCoverageResourceImpl
 	}
 
 	private ContentCoverageEntry[] _toContentCoverageEntries(
-		List<Long> funnelStageAssetCategoryIds,
-		List<Long> personaAssetCategoryIds, SearchResponse searchResponse) {
+		List<Long> columnAssetCategoryIds, List<Long> rowAssetCategoryIds,
+		SearchResponse searchResponse) {
 
 		List<ContentCoverageEntry> contentCoverageEntries = new ArrayList<>();
 
-		for (long funnelStageAssetCategoryId : funnelStageAssetCategoryIds) {
-			for (long personaAssetCategoryId : personaAssetCategoryIds) {
+		for (long columnAssetCategoryId : columnAssetCategoryIds) {
+			for (long rowAssetCategoryId : rowAssetCategoryIds) {
 				FilterAggregationResult filterAggregationResult =
 					(FilterAggregationResult)
 						searchResponse.getAggregationResult(
 							_getAggregationName(
-								funnelStageAssetCategoryId,
-								personaAssetCategoryId));
+								columnAssetCategoryId, rowAssetCategoryId));
 
 				if ((filterAggregationResult == null) ||
 					(filterAggregationResult.getDocCount() == 0)) {
@@ -332,8 +345,8 @@ public class ContentCoverageResourceImpl
 					new ContentCoverageEntry() {
 						{
 							setAssetCount(filterAggregationResult::getDocCount);
-							setFunnelStageId(() -> funnelStageAssetCategoryId);
-							setPersonaId(() -> personaAssetCategoryId);
+							setColumnCategoryId(() -> columnAssetCategoryId);
+							setRowCategoryId(() -> rowAssetCategoryId);
 						}
 					});
 			}
