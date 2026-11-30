@@ -39,6 +39,14 @@ public class SearchResultEntityModel implements EntityModel {
 					"assigneeClassPKs", locale -> "assigneeClassPKs")),
 			new CollectionEntityField(
 				new IntegerEntityField(
+					"cmpColumnCategoryIds",
+					locale -> Field.ASSET_CATEGORY_IDS)),
+			new CollectionEntityField(
+				new IntegerEntityField(
+					"cmpColumnInternalCategoryIds",
+					locale -> Field.ASSET_INTERNAL_CATEGORY_IDS)),
+			new CollectionEntityField(
+				new IntegerEntityField(
 					"cmpFunnelStageCategoryIds",
 					locale -> Field.ASSET_INTERNAL_CATEGORY_IDS)),
 			new CollectionEntityField(
@@ -49,6 +57,13 @@ public class SearchResultEntityModel implements EntityModel {
 				new IntegerEntityField(
 					"cmpProjectObjectEntryIds",
 					locale -> "cmpProjectObjectEntryIds")),
+			new CollectionEntityField(
+				new IntegerEntityField(
+					"cmpRowCategoryIds", locale -> Field.ASSET_CATEGORY_IDS)),
+			new CollectionEntityField(
+				new IntegerEntityField(
+					"cmpRowInternalCategoryIds",
+					locale -> Field.ASSET_INTERNAL_CATEGORY_IDS)),
 			new CollectionEntityField(
 				new IntegerEntityField(
 					"cmpTaskObjectEntryIds",
