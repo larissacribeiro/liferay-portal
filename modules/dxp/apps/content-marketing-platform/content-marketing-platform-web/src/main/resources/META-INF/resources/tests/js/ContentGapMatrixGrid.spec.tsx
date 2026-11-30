@@ -8,16 +8,18 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import React from 'react';
 
 import ContentGapMatrixGrid from '../../js/components/content_gap_matrix/ContentGapMatrixGrid';
-import {PARTIAL_COVERAGE_MATRIX} from '../../js/components/content_gap_matrix/services/fixtures';
 import {
-	MatrixData,
+	FUNNEL_STAGE_VOCABULARY,
 	NO_FUNNEL_STAGE,
 	NO_PERSONA,
-} from '../../js/components/content_gap_matrix/types';
+	PARTIAL_COVERAGE_MATRIX,
+	PERSONAS_VOCABULARY,
+} from '../../js/components/content_gap_matrix/services/fixtures';
+import {MatrixData} from '../../js/components/content_gap_matrix/types';
 
-const FUNNEL_STAGE_FILTER_ID = 'cmpFunnelStageCategoryIds';
+const FUNNEL_STAGE_FILTER_ID = 'cmpColumnInternalCategoryIds';
 
-const PERSONA_FILTER_ID = 'cmpPersonaCategoryIds';
+const PERSONA_FILTER_ID = 'cmpRowInternalCategoryIds';
 
 const AWARENESS_ITEM = {label: 'Awareness', value: '50001'};
 
@@ -76,16 +78,43 @@ function setFDSState(selectedDataMap: Record<string, unknown> = {}) {
 
 describe('ContentGapMatrixGrid', () => {
 	beforeEach(() => {
+		Liferay.FeatureFlags['LPD-101486'] = true;
+
 		mockSetAssetFDSState.mockClear();
 
 		setFDSState();
+	});
+
+	afterEach(() => {
+		Liferay.FeatureFlags['LPD-101486'] = false;
+	});
+
+	it('labels the persona filter as on the current matrix when LPD-101486 is disabled', () => {
+		Liferay.FeatureFlags['LPD-101486'] = false;
+
+		render(
+			<ContentGapMatrixGrid
+				assetFDSId="assetFDSId"
+				columnVocabulary={FUNNEL_STAGE_VOCABULARY}
+				data={PARTIAL_COVERAGE_MATRIX}
+				rowVocabulary={PERSONAS_VOCABULARY}
+			/>
+		);
+
+		fireEvent.click(screen.getByLabelText('Champion, Awareness: 4'));
+
+		expect(getUpdatedFilter(PERSONA_FILTER_ID)).toEqual(
+			expect.objectContaining({label: 'persona'})
+		);
 	});
 
 	it('applies the persona and funnel stage of a clicked cell to the asset data set', () => {
 		render(
 			<ContentGapMatrixGrid
 				assetFDSId="assetFDSId"
+				columnVocabulary={FUNNEL_STAGE_VOCABULARY}
 				data={PARTIAL_COVERAGE_MATRIX}
+				rowVocabulary={PERSONAS_VOCABULARY}
 			/>
 		);
 
@@ -94,11 +123,13 @@ describe('ContentGapMatrixGrid', () => {
 		expect(getUpdatedFilter(PERSONA_FILTER_ID)).toEqual({
 			active: true,
 			id: PERSONA_FILTER_ID,
+			label: 'Personas',
 			selectedData: {exclude: false, selectedItems: [CHAMPION_ITEM]},
 		});
 		expect(getUpdatedFilter(FUNNEL_STAGE_FILTER_ID)).toEqual({
 			active: true,
 			id: FUNNEL_STAGE_FILTER_ID,
+			label: 'Funnel Stage',
 			selectedData: {exclude: false, selectedItems: [AWARENESS_ITEM]},
 		});
 		expect(getUpdatedFilter('taxonomyCategoryIds')).toEqual({
@@ -111,20 +142,24 @@ describe('ContentGapMatrixGrid', () => {
 		render(
 			<ContentGapMatrixGrid
 				assetFDSId="assetFDSId"
+				columnVocabulary={FUNNEL_STAGE_VOCABULARY}
 				data={PARTIAL_COVERAGE_MATRIX}
+				rowVocabulary={PERSONAS_VOCABULARY}
 			/>
 		);
 
-		fireEvent.click(screen.getByLabelText('no-persona, Awareness: 2'));
+		fireEvent.click(screen.getByLabelText('No Personas, Awareness: 2'));
 
 		expect(getUpdatedFilter(PERSONA_FILTER_ID)).toEqual({
 			active: true,
 			id: PERSONA_FILTER_ID,
+			label: 'Personas',
 			selectedData: {exclude: true, selectedItems: REAL_PERSONA_ITEMS},
 		});
 		expect(getUpdatedFilter(FUNNEL_STAGE_FILTER_ID)).toEqual({
 			active: true,
 			id: FUNNEL_STAGE_FILTER_ID,
+			label: 'Funnel Stage',
 			selectedData: {exclude: false, selectedItems: [AWARENESS_ITEM]},
 		});
 	});
@@ -133,20 +168,26 @@ describe('ContentGapMatrixGrid', () => {
 		render(
 			<ContentGapMatrixGrid
 				assetFDSId="assetFDSId"
+				columnVocabulary={FUNNEL_STAGE_VOCABULARY}
 				data={PARTIAL_COVERAGE_MATRIX}
+				rowVocabulary={PERSONAS_VOCABULARY}
 			/>
 		);
 
-		fireEvent.click(screen.getByLabelText('no-persona, no-funnel: 3'));
+		fireEvent.click(
+			screen.getByLabelText('No Personas, No Funnel Stage: 3')
+		);
 
 		expect(getUpdatedFilter(PERSONA_FILTER_ID)).toEqual({
 			active: true,
 			id: PERSONA_FILTER_ID,
+			label: 'Personas',
 			selectedData: {exclude: true, selectedItems: REAL_PERSONA_ITEMS},
 		});
 		expect(getUpdatedFilter(FUNNEL_STAGE_FILTER_ID)).toEqual({
 			active: true,
 			id: FUNNEL_STAGE_FILTER_ID,
+			label: 'Funnel Stage',
 			selectedData: {
 				exclude: true,
 				selectedItems: REAL_FUNNEL_STAGE_ITEMS,
@@ -169,7 +210,9 @@ describe('ContentGapMatrixGrid', () => {
 		const {container} = render(
 			<ContentGapMatrixGrid
 				assetFDSId="assetFDSId"
+				columnVocabulary={FUNNEL_STAGE_VOCABULARY}
 				data={PARTIAL_COVERAGE_MATRIX}
+				rowVocabulary={PERSONAS_VOCABULARY}
 			/>
 		);
 
@@ -199,7 +242,9 @@ describe('ContentGapMatrixGrid', () => {
 		const {container} = render(
 			<ContentGapMatrixGrid
 				assetFDSId="assetFDSId"
+				columnVocabulary={FUNNEL_STAGE_VOCABULARY}
 				data={PARTIAL_COVERAGE_MATRIX}
+				rowVocabulary={PERSONAS_VOCABULARY}
 			/>
 		);
 
@@ -210,7 +255,7 @@ describe('ContentGapMatrixGrid', () => {
 		expect(selectedCells).toHaveLength(1);
 		expect(selectedCells[0]).toHaveAttribute(
 			'aria-label',
-			'no-persona, no-funnel: 3'
+			'No Personas, No Funnel Stage: 3'
 		);
 	});
 
@@ -229,7 +274,9 @@ describe('ContentGapMatrixGrid', () => {
 		const {container} = render(
 			<ContentGapMatrixGrid
 				assetFDSId="assetFDSId"
+				columnVocabulary={FUNNEL_STAGE_VOCABULARY}
 				data={PARTIAL_COVERAGE_MATRIX}
+				rowVocabulary={PERSONAS_VOCABULARY}
 			/>
 		);
 
@@ -271,7 +318,9 @@ describe('ContentGapMatrixGrid', () => {
 			render(
 				<ContentGapMatrixGrid
 					assetFDSId="assetFDSId"
+					columnVocabulary={FUNNEL_STAGE_VOCABULARY}
 					data={PARTIAL_COVERAGE_MATRIX}
+					rowVocabulary={PERSONAS_VOCABULARY}
 				/>
 			);
 
@@ -293,7 +342,9 @@ describe('ContentGapMatrixGrid', () => {
 				const {unmount} = render(
 					<ContentGapMatrixGrid
 						assetFDSId="assetFDSId"
+						columnVocabulary={FUNNEL_STAGE_VOCABULARY}
 						data={PARTIAL_COVERAGE_MATRIX}
+						rowVocabulary={PERSONAS_VOCABULARY}
 					/>
 				);
 
@@ -312,16 +363,53 @@ describe('ContentGapMatrixGrid', () => {
 		});
 	});
 
+	it('applies the category of a public vocabulary to the public filter of its axis', () => {
+		mockAssetFDSState = {
+			filters: [
+				{active: false, id: 'cmpRowCategoryIds'},
+				{active: false, id: FUNNEL_STAGE_FILTER_ID},
+				{
+					active: true,
+					id: PERSONA_FILTER_ID,
+					selectedData: {
+						exclude: false,
+						selectedItems: [CHAMPION_ITEM],
+					},
+				},
+			],
+			search: {query: ''},
+		};
+
+		render(
+			<ContentGapMatrixGrid
+				assetFDSId="assetFDSId"
+				columnVocabulary={FUNNEL_STAGE_VOCABULARY}
+				data={PARTIAL_COVERAGE_MATRIX}
+				rowVocabulary={{...PERSONAS_VOCABULARY, internal: false}}
+			/>
+		);
+
+		fireEvent.click(screen.getByLabelText('Champion, Awareness: 4'));
+
+		expect(getUpdatedFilter('cmpRowCategoryIds')).toEqual({
+			active: true,
+			id: 'cmpRowCategoryIds',
+			label: 'Personas',
+			selectedData: {exclude: false, selectedItems: [CHAMPION_ITEM]},
+		});
+		expect(getUpdatedFilter(PERSONA_FILTER_ID).active).toBe(false);
+	});
+
 	it('leaves the filter of an axis without real terms inactive', () => {
 		const data: MatrixData = {
 			cells: [
 				{
-					funnelStageId: '50001',
-					personaId: NO_PERSONA.id,
+					columnId: '50001',
+					rowId: NO_PERSONA.id,
 					totalCount: 6,
 				},
 			],
-			funnelStages: [
+			columns: [
 				{
 					externalReferenceCode: 'STAGE_AWARENESS',
 					id: '50001',
@@ -329,13 +417,20 @@ describe('ContentGapMatrixGrid', () => {
 				},
 				NO_FUNNEL_STAGE,
 			],
-			personas: [NO_PERSONA],
+			rows: [NO_PERSONA],
 			totalAssetCount: 6,
 		};
 
-		render(<ContentGapMatrixGrid assetFDSId="assetFDSId" data={data} />);
+		render(
+			<ContentGapMatrixGrid
+				assetFDSId="assetFDSId"
+				columnVocabulary={FUNNEL_STAGE_VOCABULARY}
+				data={data}
+				rowVocabulary={PERSONAS_VOCABULARY}
+			/>
+		);
 
-		fireEvent.click(screen.getByLabelText('no-persona, Awareness: 6'));
+		fireEvent.click(screen.getByLabelText('No Personas, Awareness: 6'));
 
 		expect(getUpdatedFilter(PERSONA_FILTER_ID)).toEqual({
 			active: false,
@@ -346,6 +441,7 @@ describe('ContentGapMatrixGrid', () => {
 		expect(getUpdatedFilter(FUNNEL_STAGE_FILTER_ID)).toEqual({
 			active: true,
 			id: FUNNEL_STAGE_FILTER_ID,
+			label: 'Funnel Stage',
 			selectedData: {exclude: false, selectedItems: [AWARENESS_ITEM]},
 		});
 	});

@@ -8,10 +8,8 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import React from 'react';
 
 import ContentGapCell from '../../js/components/content_gap_matrix/ContentGapCell';
-import {
-	NO_PERSONA,
-	TaxonomyTerm,
-} from '../../js/components/content_gap_matrix/types';
+import {NO_PERSONA} from '../../js/components/content_gap_matrix/services/fixtures';
+import {TaxonomyTerm} from '../../js/components/content_gap_matrix/types';
 
 const PERSONA: TaxonomyTerm = {
 	externalReferenceCode: 'P',
@@ -35,10 +33,10 @@ describe('ContentGapCell', () => {
 
 		const {getByLabelText} = render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
 				onFilter={onFilter}
-				persona={PERSONA}
+				row={PERSONA}
 				totalCount={24}
 			/>
 		);
@@ -53,15 +51,15 @@ describe('ContentGapCell', () => {
 
 		const {getByLabelText} = render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
 				onFilter={onFilter}
-				persona={NO_PERSONA}
+				row={NO_PERSONA}
 				totalCount={24}
 			/>
 		);
 
-		fireEvent.click(getByLabelText('no-persona, Awareness: 24'));
+		fireEvent.click(getByLabelText('No Personas, Awareness: 24'));
 
 		expect(onFilter).toHaveBeenCalledWith(NO_PERSONA, STAGE);
 	});
@@ -71,10 +69,10 @@ describe('ContentGapCell', () => {
 
 		const {getByLabelText} = render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
 				onFilter={onFilter}
-				persona={PERSONA}
+				row={PERSONA}
 				totalCount={24}
 			/>
 		);
@@ -91,10 +89,10 @@ describe('ContentGapCell', () => {
 
 		render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
 				onFilter={onFilter}
-				persona={PERSONA}
+				row={PERSONA}
 				totalCount={24}
 			/>
 		);
@@ -108,9 +106,9 @@ describe('ContentGapCell', () => {
 	it('colors a real cell by its tier', () => {
 		const {container} = render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
-				persona={PERSONA}
+				row={PERSONA}
 				totalCount={24}
 			/>
 		);
@@ -123,9 +121,9 @@ describe('ContentGapCell', () => {
 	it('colors a sentinel cell by its count instead of graying it out', () => {
 		const {container} = render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
-				persona={NO_PERSONA}
+				row={NO_PERSONA}
 				totalCount={24}
 			/>
 		);
@@ -144,11 +142,11 @@ describe('ContentGapCell', () => {
 
 		render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
 				onFilter={jest.fn()}
 				onGenerate={onGenerate}
-				persona={PERSONA}
+				row={PERSONA}
 				totalCount={24}
 			/>
 		);
@@ -163,11 +161,11 @@ describe('ContentGapCell', () => {
 
 		render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
 				onFilter={jest.fn()}
 				onGenerate={jest.fn()}
-				persona={NO_PERSONA}
+				row={NO_PERSONA}
 				totalCount={24}
 			/>
 		);
@@ -179,9 +177,9 @@ describe('ContentGapCell', () => {
 	it('highlights the cell whose filter is applied', () => {
 		const {container} = render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
-				persona={PERSONA}
+				row={PERSONA}
 				selected
 				totalCount={24}
 			/>
@@ -195,9 +193,9 @@ describe('ContentGapCell', () => {
 	it('marks a zero cell as a gap with no tier fill', () => {
 		const {container} = render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
-				persona={PERSONA}
+				row={PERSONA}
 				totalCount={0}
 			/>
 		);
@@ -213,11 +211,11 @@ describe('ContentGapCell', () => {
 
 		render(
 			<ContentGapCell
-				funnelStage={STAGE}
+				column={STAGE}
 				maxRealCount={40}
 				onFilter={jest.fn()}
 				onGenerate={jest.fn()}
-				persona={PERSONA}
+				row={PERSONA}
 				totalCount={24}
 			/>
 		);

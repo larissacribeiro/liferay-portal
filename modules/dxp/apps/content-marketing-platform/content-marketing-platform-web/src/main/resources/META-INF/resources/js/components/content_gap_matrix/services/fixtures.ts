@@ -3,7 +3,42 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {MatrixData, NO_FUNNEL_STAGE, NO_PERSONA, TaxonomyTerm} from '../types';
+import {
+	FUNNEL_STAGE_VOCABULARY_ERC,
+	MatrixData,
+	MatrixVocabulary,
+	PERSONAS_VOCABULARY_ERC,
+	TaxonomyTerm,
+	UNCATEGORIZED_ID,
+} from '../types';
+
+export const FUNNEL_STAGE_VOCABULARY: MatrixVocabulary = {
+	externalReferenceCode: FUNNEL_STAGE_VOCABULARY_ERC,
+	id: 30002,
+	internal: true,
+	name: 'Funnel Stage',
+};
+
+export const PERSONAS_VOCABULARY: MatrixVocabulary = {
+	externalReferenceCode: PERSONAS_VOCABULARY_ERC,
+	id: 30001,
+	internal: true,
+	name: 'Personas',
+};
+
+export const NO_FUNNEL_STAGE: TaxonomyTerm = {
+	externalReferenceCode: null,
+	id: UNCATEGORIZED_ID,
+	name: 'No Funnel Stage',
+	uncategorized: true,
+};
+
+export const NO_PERSONA: TaxonomyTerm = {
+	externalReferenceCode: null,
+	id: UNCATEGORIZED_ID,
+	name: 'No Personas',
+	uncategorized: true,
+};
 
 const FUNNEL_STAGES: TaxonomyTerm[] = [
 	{
@@ -71,8 +106,8 @@ const PERSONAS: TaxonomyTerm[] = [
  */
 export const EMPTY_MATRIX: MatrixData = {
 	cells: [],
-	funnelStages: FUNNEL_STAGES,
-	personas: PERSONAS,
+	columns: FUNNEL_STAGES,
+	rows: PERSONAS,
 	totalAssetCount: 0,
 };
 
@@ -81,28 +116,28 @@ export const EMPTY_MATRIX: MatrixData = {
  */
 export const FULL_COVERAGE_MATRIX: MatrixData = {
 	cells: [
-		{funnelStageId: '50001', personaId: '40001', totalCount: 7},
-		{funnelStageId: '50002', personaId: '40001', totalCount: 4},
-		{funnelStageId: '50003', personaId: '40001', totalCount: 9},
-		{funnelStageId: '50004', personaId: '40001', totalCount: 3},
+		{columnId: '50001', rowId: '40001', totalCount: 7},
+		{columnId: '50002', rowId: '40001', totalCount: 4},
+		{columnId: '50003', rowId: '40001', totalCount: 9},
+		{columnId: '50004', rowId: '40001', totalCount: 3},
 
-		{funnelStageId: '50001', personaId: '40002', totalCount: 5},
-		{funnelStageId: '50002', personaId: '40002', totalCount: 6},
-		{funnelStageId: '50003', personaId: '40002', totalCount: 2},
-		{funnelStageId: '50004', personaId: '40002', totalCount: 4},
+		{columnId: '50001', rowId: '40002', totalCount: 5},
+		{columnId: '50002', rowId: '40002', totalCount: 6},
+		{columnId: '50003', rowId: '40002', totalCount: 2},
+		{columnId: '50004', rowId: '40002', totalCount: 4},
 
-		{funnelStageId: '50001', personaId: '40003', totalCount: 8},
-		{funnelStageId: '50002', personaId: '40003', totalCount: 3},
-		{funnelStageId: '50003', personaId: '40003', totalCount: 5},
-		{funnelStageId: '50004', personaId: '40003', totalCount: 2},
+		{columnId: '50001', rowId: '40003', totalCount: 8},
+		{columnId: '50002', rowId: '40003', totalCount: 3},
+		{columnId: '50003', rowId: '40003', totalCount: 5},
+		{columnId: '50004', rowId: '40003', totalCount: 2},
 
-		{funnelStageId: '50001', personaId: '40004', totalCount: 6},
-		{funnelStageId: '50002', personaId: '40004', totalCount: 7},
-		{funnelStageId: '50003', personaId: '40004', totalCount: 4},
-		{funnelStageId: '50004', personaId: '40004', totalCount: 6},
+		{columnId: '50001', rowId: '40004', totalCount: 6},
+		{columnId: '50002', rowId: '40004', totalCount: 7},
+		{columnId: '50003', rowId: '40004', totalCount: 4},
+		{columnId: '50004', rowId: '40004', totalCount: 6},
 	],
-	funnelStages: FUNNEL_STAGES,
-	personas: PERSONAS,
+	columns: FUNNEL_STAGES,
+	rows: PERSONAS,
 	totalAssetCount: 55,
 };
 
@@ -111,39 +146,39 @@ export const FULL_COVERAGE_MATRIX: MatrixData = {
  */
 export const PARTIAL_COVERAGE_MATRIX: MatrixData = {
 	cells: [
-		{funnelStageId: '50001', personaId: '40001', totalCount: 8},
-		{funnelStageId: '50002', personaId: '40001', totalCount: 5},
-		{funnelStageId: '50003', personaId: '40001', totalCount: 6},
-		{funnelStageId: '50004', personaId: '40001', totalCount: 2},
+		{columnId: '50001', rowId: '40001', totalCount: 8},
+		{columnId: '50002', rowId: '40001', totalCount: 5},
+		{columnId: '50003', rowId: '40001', totalCount: 6},
+		{columnId: '50004', rowId: '40001', totalCount: 2},
 
-		{funnelStageId: '50001', personaId: '40002', totalCount: 4},
-		{funnelStageId: '50002', personaId: '40002', totalCount: 7},
-		{funnelStageId: '50003', personaId: '40002', totalCount: 3},
-		{funnelStageId: '50004', personaId: '40002', totalCount: 1},
+		{columnId: '50001', rowId: '40002', totalCount: 4},
+		{columnId: '50002', rowId: '40002', totalCount: 7},
+		{columnId: '50003', rowId: '40002', totalCount: 3},
+		{columnId: '50004', rowId: '40002', totalCount: 1},
 
-		{funnelStageId: '50001', personaId: '40003', totalCount: 6},
-		{funnelStageId: '50002', personaId: '40003', totalCount: 9},
-		{funnelStageId: '50003', personaId: '40003', totalCount: 4},
-		{funnelStageId: '50004', personaId: '40003', totalCount: 0},
+		{columnId: '50001', rowId: '40003', totalCount: 6},
+		{columnId: '50002', rowId: '40003', totalCount: 9},
+		{columnId: '50003', rowId: '40003', totalCount: 4},
+		{columnId: '50004', rowId: '40003', totalCount: 0},
 
-		{funnelStageId: '50001', personaId: '40004', totalCount: 10},
-		{funnelStageId: '50002', personaId: '40004', totalCount: 3},
-		{funnelStageId: '50003', personaId: '40004', totalCount: 0},
-		{funnelStageId: '50004', personaId: '40004', totalCount: 5},
+		{columnId: '50001', rowId: '40004', totalCount: 10},
+		{columnId: '50002', rowId: '40004', totalCount: 3},
+		{columnId: '50003', rowId: '40004', totalCount: 0},
+		{columnId: '50004', rowId: '40004', totalCount: 5},
 
 		{
-			funnelStageId: '50001',
-			personaId: NO_PERSONA.id,
+			columnId: '50001',
+			rowId: NO_PERSONA.id,
 			totalCount: 2,
 		},
 		{
-			funnelStageId: NO_FUNNEL_STAGE.id,
-			personaId: NO_PERSONA.id,
+			columnId: NO_FUNNEL_STAGE.id,
+			rowId: NO_PERSONA.id,
 			totalCount: 3,
 		},
 	],
-	funnelStages: FUNNEL_STAGES,
-	personas: PERSONAS,
+	columns: FUNNEL_STAGES,
+	rows: PERSONAS,
 	totalAssetCount: 42,
 };
 
@@ -153,12 +188,12 @@ export const PARTIAL_COVERAGE_MATRIX: MatrixData = {
 export const UNCATEGORIZED_MATRIX: MatrixData = {
 	cells: [
 		{
-			funnelStageId: NO_FUNNEL_STAGE.id,
-			personaId: NO_PERSONA.id,
+			columnId: NO_FUNNEL_STAGE.id,
+			rowId: NO_PERSONA.id,
 			totalCount: 18,
 		},
 	],
-	funnelStages: FUNNEL_STAGES,
-	personas: PERSONAS,
+	columns: FUNNEL_STAGES,
+	rows: PERSONAS,
 	totalAssetCount: 18,
 };
