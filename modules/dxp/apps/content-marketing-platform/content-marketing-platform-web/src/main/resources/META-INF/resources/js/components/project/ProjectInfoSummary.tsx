@@ -26,6 +26,7 @@ interface ProjectInfoSummaryProps {
 	sponsor: UserProps;
 	states: State[];
 	tags: string[];
+	vocabularies?: Array<{categories: string[]; name: string}>;
 }
 
 export default function ProjectInfoSummary({
@@ -39,9 +40,24 @@ export default function ProjectInfoSummary({
 	sponsor,
 	states,
 	tags,
+	vocabularies: projectVocabularies,
 }: ProjectInfoSummaryProps) {
 	const [selectedStateKey, setSelectedStateKey] = useState(initialState);
 	const [stateSelectorDisabled, setStateSelectorDisabled] = useState(false);
+
+	const vocabularies =
+		Liferay.FeatureFlags['LPD-101486'] && projectVocabularies
+			? projectVocabularies
+			: [
+					{
+						categories: personas,
+						name: Liferay.Language.get('personas'),
+					},
+					{
+						categories: funnelStages,
+						name: Liferay.Language.get('funnel-stages'),
+					},
+				];
 
 	return (
 		<InfoSummary
@@ -93,38 +109,22 @@ export default function ProjectInfoSummary({
 					label: Liferay.Language.get('due-date'),
 					value: DateRenderer({value: dueDate}) ?? '',
 				},
-				{
-					label: Liferay.Language.get('personas'),
+				...vocabularies.map((vocabulary) => ({
+					label: vocabulary.name,
 					value: (
 						<div className="lfr-cmp__info-categories">
-							{personas.map((persona) => (
+							{vocabulary.categories.map((category) => (
 								<Label
 									displayType="secondary"
 									inverse
-									key={persona}
+									key={category}
 								>
-									{persona}
+									{category}
 								</Label>
 							))}
 						</div>
 					),
-				},
-				{
-					label: Liferay.Language.get('funnel-stages'),
-					value: (
-						<div className="lfr-cmp__info-categories">
-							{funnelStages.map((stage) => (
-								<Label
-									displayType="secondary"
-									inverse
-									key={stage}
-								>
-									{stage}
-								</Label>
-							))}
-						</div>
-					),
-				},
+				})),
 				{
 					label: Liferay.Language.get('tags'),
 					value: (
