@@ -17,6 +17,13 @@ const mockStates = [
 const mockManager = {image: '', name: 'Manager Name'};
 const mockSponsor = {image: '', name: 'Sponsor Name'};
 
+const mockVocabularies = [
+	{categories: ['Decision Maker'], name: 'Personas'},
+	{categories: ['Awareness'], name: 'Funnel Stage'},
+	{categories: ['Public Sector'], name: 'Industry'},
+	{categories: [], name: 'Region'},
+];
+
 describe('ProjectInfoSummary', () => {
 	it('renders with props', () => {
 		const {getByText} = render(
@@ -102,5 +109,177 @@ describe('ProjectInfoSummary', () => {
 		);
 
 		expect(screen.getByRole('combobox')).toHaveClass('disabled');
+	});
+
+	it('ignores the project vocabularies when LPD-101486 is disabled', () => {
+		const {getByText, queryByText} = render(
+			<ProjectInfoSummary
+				cmpProjectObjectEntryId="123"
+				dueDate="2023-12-31"
+				funnelStages={['Consideration']}
+				hasUpdatePermission
+				initialState="notStarted"
+				manager={mockManager}
+				personas={['Champion']}
+				sponsor={mockSponsor}
+				states={mockStates}
+				tags={[]}
+				vocabularies={mockVocabularies}
+			/>
+		);
+
+		expect(getByText('personas')).toBeInTheDocument();
+		expect(getByText('funnel-stages')).toBeInTheDocument();
+		expect(getByText('Champion')).toBeInTheDocument();
+		expect(getByText('Consideration')).toBeInTheDocument();
+		expect(queryByText('Industry')).not.toBeInTheDocument();
+		expect(queryByText('Public Sector')).not.toBeInTheDocument();
+		expect(queryByText('categorization')).not.toBeInTheDocument();
+	});
+
+	describe('when LPD-101486 is enabled', () => {
+		beforeEach(() => {
+			Liferay.FeatureFlags['LPD-101486'] = true;
+		});
+
+		afterEach(() => {
+			Liferay.FeatureFlags['LPD-101486'] = false;
+		});
+
+		it('groups the vocabularies and the tags in a separate categorization card', () => {
+			const {container, getByText} = render(
+				<ProjectInfoSummary
+					cmpProjectObjectEntryId="123"
+					dueDate="2023-12-31"
+					funnelStages={['Consideration']}
+					hasUpdatePermission
+					initialState="notStarted"
+					manager={mockManager}
+					personas={['Champion']}
+					sponsor={mockSponsor}
+					states={mockStates}
+					tags={['tag1']}
+					vocabularies={mockVocabularies}
+				/>
+			);
+
+			const cards = container.querySelectorAll('.lfr-cmp__info-summary');
+
+			expect(cards).toHaveLength(2);
+
+			expect(cards[0]).toContainElement(getByText('info'));
+			expect(cards[0]).toContainElement(getByText('Dec 31, 2023'));
+			expect(cards[0]).not.toContainElement(getByText('Industry'));
+
+			expect(cards[1]).toContainElement(getByText('categorization'));
+			expect(cards[1]).toContainElement(getByText('Industry'));
+			expect(cards[1]).toContainElement(getByText('tag1'));
+		});
+
+		it('keeps the current labels of the system vocabularies identified by external reference code', () => {
+			const {getByText, queryByText} = render(
+				<ProjectInfoSummary
+					cmpProjectObjectEntryId="123"
+					dueDate="2023-12-31"
+					funnelStages={[]}
+					hasUpdatePermission
+					initialState="notStarted"
+					manager={mockManager}
+					personas={[]}
+					sponsor={mockSponsor}
+					states={mockStates}
+					tags={[]}
+					vocabularies={[
+						{
+							categories: ['Decision Maker'],
+							externalReferenceCode: 'L_CMP_PERSONAS',
+							name: 'Personas',
+						},
+						{
+							categories: ['Awareness'],
+							externalReferenceCode: 'L_CMP_FUNNEL_STAGE',
+							name: 'Funnel Stage',
+						},
+						{
+							categories: ['Public Sector'],
+							externalReferenceCode: 'INDUSTRY',
+							name: 'Industry',
+						},
+					]}
+				/>
+			);
+
+			expect(getByText('personas')).toBeInTheDocument();
+			expect(getByText('funnel-stages')).toBeInTheDocument();
+			expect(queryByText('Funnel Stage')).not.toBeInTheDocument();
+			expect(getByText('Industry')).toBeInTheDocument();
+		});
+
+		it('renders one row per vocabulary available to the project with its categories as chips', () => {
+			const {getByText} = render(
+				<ProjectInfoSummary
+					cmpProjectObjectEntryId="123"
+					dueDate="2023-12-31"
+					funnelStages={['Consideration']}
+					hasUpdatePermission
+					initialState="notStarted"
+					manager={mockManager}
+					personas={['Champion']}
+					sponsor={mockSponsor}
+					states={mockStates}
+					tags={[]}
+					vocabularies={mockVocabularies}
+				/>
+			);
+
+			expect(getByText('Personas')).toBeInTheDocument();
+			expect(getByText('Decision Maker')).toBeInTheDocument();
+			expect(getByText('Funnel Stage')).toBeInTheDocument();
+			expect(getByText('Awareness')).toBeInTheDocument();
+			expect(getByText('Industry')).toBeInTheDocument();
+			expect(getByText('Public Sector')).toBeInTheDocument();
+		});
+
+		it('renders the personas and funnel stages rows when the project vocabularies are not provided', () => {
+			const {getByText} = render(
+				<ProjectInfoSummary
+					cmpProjectObjectEntryId="123"
+					dueDate="2023-12-31"
+					funnelStages={['Consideration']}
+					hasUpdatePermission
+					initialState="notStarted"
+					manager={mockManager}
+					personas={['Champion']}
+					sponsor={mockSponsor}
+					states={mockStates}
+					tags={[]}
+				/>
+			);
+
+			expect(getByText('personas')).toBeInTheDocument();
+			expect(getByText('funnel-stages')).toBeInTheDocument();
+			expect(getByText('Champion')).toBeInTheDocument();
+			expect(getByText('Consideration')).toBeInTheDocument();
+		});
+
+		it('renders the row of a vocabulary with no categories selected', () => {
+			const {getByText} = render(
+				<ProjectInfoSummary
+					cmpProjectObjectEntryId="123"
+					dueDate="2023-12-31"
+					funnelStages={['Consideration']}
+					hasUpdatePermission
+					initialState="notStarted"
+					manager={mockManager}
+					personas={['Champion']}
+					sponsor={mockSponsor}
+					states={mockStates}
+					tags={[]}
+					vocabularies={mockVocabularies}
+				/>
+			);
+
+			expect(getByText('Region')).toBeInTheDocument();
+		});
 	});
 });
