@@ -4,13 +4,22 @@
  */
 
 import ClayPanel from '@clayui/panel';
+import {sub} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
 import VocabularyMultiSelect, {Category} from '../VocabularyMultiSelect';
+import {SYSTEM_VOCABULARY_TEXTS} from './systemVocabularyTexts';
 
 import './Categorization.scss';
 
 import {AssetTags, IAssetObjectEntry} from '@liferay/site-cms-site-initializer';
+
+export interface CategorizationVocabulary {
+	externalReferenceCode: string;
+	id?: number;
+	name: string;
+	selectedCategories: Category[];
+}
 
 interface CategorizationProps {
 	cmsGroupId: number;
@@ -21,6 +30,7 @@ interface CategorizationProps {
 	projectGroupId?: number;
 	selectedFunnelStageCategories: Category[];
 	selectedPersonaCategories: Category[];
+	vocabularies?: CategorizationVocabulary[];
 }
 
 export default function Categorization({
@@ -32,18 +42,41 @@ export default function Categorization({
 	projectGroupId,
 	selectedFunnelStageCategories,
 	selectedPersonaCategories,
+	vocabularies: projectVocabularies,
 }: CategorizationProps) {
-	const [formId, setFormId] = useState<string | undefined>();
-	const [funnelStageCategories, setFunnelStageCategories] = useState<
-		Category[]
-	>(selectedFunnelStageCategories);
-	const [keywords, setKeywords] = useState<string[]>(objectEntryKeywords);
-	const [personaCategories, setPersonaCategories] = useState<Category[]>(
-		selectedPersonaCategories
-	);
+	const vocabularies: CategorizationVocabulary[] =
+		Liferay.FeatureFlags['LPD-101486'] && projectVocabularies
+			? projectVocabularies
+			: [
+					{
+						externalReferenceCode: personasVocabularyERC,
+						name: Liferay.Language.get('personas'),
+						selectedCategories: selectedPersonaCategories,
+					},
+					{
+						externalReferenceCode: funnelStagesVocabularyERC,
+						name: Liferay.Language.get('funnel-stages'),
+						selectedCategories: selectedFunnelStageCategories,
+					},
+				];
 
-	const allIds = [...personaCategories, ...funnelStageCategories].map(
-		(category) => category.id
+	const [categoriesByVocabularyERC, setCategoriesByVocabularyERC] = useState<
+		Record<string, Category[]>
+	>(() =>
+		Object.fromEntries(
+			vocabularies.map((vocabulary) => [
+				vocabulary.externalReferenceCode,
+				vocabulary.selectedCategories,
+			])
+		)
+	);
+	const [formId, setFormId] = useState<string | undefined>();
+	const [keywords, setKeywords] = useState<string[]>(objectEntryKeywords);
+
+	const allIds = vocabularies.flatMap((vocabulary) =>
+		(categoriesByVocabularyERC[vocabulary.externalReferenceCode] ?? []).map(
+			(category) => category.id
+		)
 	);
 
 	useEffect(() => {
@@ -68,23 +101,42 @@ export default function Categorization({
 			showCollapseIcon
 		>
 			<div className="lfr-cmp__categorization-grid">
-				<VocabularyMultiSelect
-					disabled={!hasUpdatePermission}
-					label={Liferay.Language.get('personas')}
-					onChange={setPersonaCategories}
-					placeholder={Liferay.Language.get('add-personas')}
-					value={personaCategories}
-					vocabularyERC={personasVocabularyERC}
-				/>
+				{vocabularies.map((vocabulary) => {
+					const texts =
+						SYSTEM_VOCABULARY_TEXTS[
+							vocabulary.externalReferenceCode
+						];
 
-				<VocabularyMultiSelect
-					disabled={!hasUpdatePermission}
-					label={Liferay.Language.get('funnel-stages')}
-					onChange={setFunnelStageCategories}
-					placeholder={Liferay.Language.get('add-stages')}
-					value={funnelStageCategories}
-					vocabularyERC={funnelStagesVocabularyERC}
-				/>
+					return (
+						<VocabularyMultiSelect
+							disabled={!hasUpdatePermission}
+							key={vocabulary.externalReferenceCode}
+							label={texts?.label ?? vocabulary.name}
+							onChange={(categories) =>
+								setCategoriesByVocabularyERC(
+									(currentCategoriesByVocabularyERC) => ({
+										...currentCategoriesByVocabularyERC,
+										[vocabulary.externalReferenceCode]:
+											categories,
+									})
+								)
+							}
+							placeholder={
+								texts?.placeholder ??
+								sub(
+									Liferay.Language.get('add-x'),
+									vocabulary.name
+								)
+							}
+							value={
+								categoriesByVocabularyERC[
+									vocabulary.externalReferenceCode
+								] ?? []
+							}
+							vocabularyERC={vocabulary.externalReferenceCode}
+						/>
+					);
+				})}
 			</div>
 
 			{allIds.map((id) => (
