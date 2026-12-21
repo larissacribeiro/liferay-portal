@@ -4,7 +4,7 @@
  */
 
 import {EventSource} from 'eventsource';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 
 import {
 	CATEGORIZE_EVENT,
@@ -21,11 +21,46 @@ import {
 	createEventSource,
 	postChatByExternalReferenceCodeMessage,
 } from './api';
-import {APPLY_FRAGMENT_CODE_EVENT} from './events';
+import {
+	PAGE_BUILDER_AGENT_EXTERNAL_REFERENCE_CODE,
+	SITE_BUILDER_AGENT_EXTERNAL_REFERENCE_CODE,
+	TRANSLATE_CONTENT_AGENT_EXTERNAL_REFERENCE_CODE,
+} from './constants';
+import {
+	APPLY_FRAGMENT_CODE_EVENT,
+	EDIT_FRAGMENT_AGENT_EXTERNAL_REFERENCE_CODE,
+	GENERATE_FIELD_VALUE_AGENT_EXTERNAL_REFERENCE_CODE,
+} from './events';
 import {subscribeToServerEvents} from './serverEvents';
 import {ChatMessageSentData, Message} from './types';
+import useAnswerReveal, {RevealingAnswer} from './useAnswerReveal';
+import addAssistantMessage from './utils/addAssistantMessage';
 import buildAssistantMessage from './utils/buildAssistantMessage';
 import {getFragmentCode} from './utils/resolveMessage';
+
+const STRUCTURED_ANSWER_AGENT_EXTERNAL_REFERENCE_CODES = [
+	EDIT_FRAGMENT_AGENT_EXTERNAL_REFERENCE_CODE,
+	GENERATE_FIELD_VALUE_AGENT_EXTERNAL_REFERENCE_CODE,
+	PAGE_BUILDER_AGENT_EXTERNAL_REFERENCE_CODE,
+	SITE_BUILDER_AGENT_EXTERNAL_REFERENCE_CODE,
+	TRANSLATE_CONTENT_AGENT_EXTERNAL_REFERENCE_CODE,
+];
+
+function isRevealable(message: Message) {
+	return (
+		!!message.text &&
+		!message.component &&
+		!message.images &&
+		!message.agentDefinitionExternalReferenceCodes?.some(
+			(agentDefinitionExternalReferenceCode) =>
+				STRUCTURED_ANSWER_AGENT_EXTERNAL_REFERENCE_CODES.includes(
+					agentDefinitionExternalReferenceCode
+				)
+		)
+	);
+}
+
+const USER_SCROLL_EVENT_NAMES = ['keydown', 'mousedown', 'touchmove', 'wheel'];
 
 export interface AIChatReportContext {
 	agentDefinitionExternalReferenceCodes: string[];
@@ -47,6 +82,8 @@ export interface AIChat {
 	onAction: (outcome: AIAssistantActionOutcome) => void;
 	progressMessage: string | null;
 	reportContext: AIChatReportContext | null;
+	revealingAnswer: RevealingAnswer | null;
+	revealingAnswerRef: React.RefObject<HTMLDivElement>;
 	runtimeContextRef: React.MutableRefObject<ChatContext>;
 	scrollToBottom: () => void;
 	sendMessage: (text: string) => Promise<boolean>;
@@ -95,6 +132,7 @@ export default function useAIChat({
 	const [reportContext, setReportContext] =
 		useState<AIChatReportContext | null>(null);
 
+	const answerRevealedRef = useRef<boolean>(false);
 	const firstRenderRef = useRef<boolean>(true);
 	const enableFreeFormCategorizationRef = useRef<boolean>(
 		enableFreeFormCategorization
@@ -123,6 +161,8 @@ export default function useAIChat({
 		Liferay.ThemeDisplay.getLanguageId()
 	);
 	const fileUploadSelectorRef = useRef<string | undefined>(undefined);
+	const revealingAnswerRef = useRef<HTMLDivElement | null>(null);
+	const revealingScrollPausedRef = useRef<boolean>(false);
 	const onActionRef = useRef<
 		((outcome: AIAssistantActionOutcome) => void) | undefined
 	>(onActionProp);
@@ -132,6 +172,19 @@ export default function useAIChat({
 	const onOpenRequestedRef = useRef<
 		((options?: {expanded?: boolean}) => void) | undefined
 	>(onOpenRequested);
+
+	const {finishRevealing, resetAnswerReveal, revealAnswer, revealingAnswer} =
+		useAnswerReveal(
+			useCallback((message: Message) => {
+				answerRevealedRef.current = true;
+
+				setMessages((previousMessages) =>
+					addAssistantMessage(previousMessages, message)
+				);
+			}, [])
+		);
+
+	const revealing = !!revealingAnswer;
 
 	useEffect(() => {
 		if (firstRenderRef.current) {
@@ -147,12 +200,13 @@ export default function useAIChat({
 		setReportContext(null);
 		setIsGenerating(false);
 		setProgressMessage(null);
+		resetAnswerReveal();
 		chatMessageSentRef.current = false;
 		contextRef.current = undefined;
 		initialMessageSentRef.current = false;
 		eventSourceReference.current = null;
 		runtimeContextRef.current = {};
-	}, [sessionKey]);
+	}, [resetAnswerReveal, sessionKey]);
 
 	useEffect(() => {
 		chatbotExternalReferenceCodeRef.current = chatbotExternalReferenceCode;
@@ -232,6 +286,16 @@ export default function useAIChat({
 	}, []);
 
 	useEffect(() => {
+		if (revealing) {
+			return;
+		}
+
+		if (answerRevealedRef.current) {
+			answerRevealedRef.current = false;
+
+			return;
+		}
+
 		const lastMessage = messages.at(-1);
 
 		if (
@@ -266,7 +330,50 @@ export default function useAIChat({
 		messages,
 		scrollToBottom,
 		scrollToMessage,
+		revealing,
 	]);
+
+	useEffect(() => {
+		const container = messagesContainerRef.current;
+
+		if (!container || !revealing) {
+			return;
+		}
+
+		revealingScrollPausedRef.current = false;
+
+		const onUserScroll = () => {
+			revealingScrollPausedRef.current = true;
+		};
+
+		USER_SCROLL_EVENT_NAMES.forEach((userScrollEventName) =>
+			container.addEventListener(userScrollEventName, onUserScroll)
+		);
+
+		return () => {
+			USER_SCROLL_EVENT_NAMES.forEach((userScrollEventName) =>
+				container.removeEventListener(userScrollEventName, onUserScroll)
+			);
+		};
+	}, [revealing]);
+
+	useLayoutEffect(() => {
+		const container = messagesContainerRef.current;
+		const element = revealingAnswerRef.current;
+
+		if (!container || !element || revealingScrollPausedRef.current) {
+			return;
+		}
+
+		container.scrollTo?.({
+			top: Math.min(
+				element.getBoundingClientRect().top -
+					container.getBoundingClientRect().top +
+					container.scrollTop,
+				container.scrollHeight - container.clientHeight
+			),
+		});
+	}, [revealingAnswer]);
 
 	useEffect(() => {
 		const onLocaleChanged = ({languageId}: {languageId: string}) => {
@@ -280,27 +387,32 @@ export default function useAIChat({
 		};
 	}, []);
 
-	const reportSendFailure = useCallback((message?: string) => {
-		const text =
-			message ?? Liferay.Language.get('an-unexpected-error-occurred');
+	const reportSendFailure = useCallback(
+		(message?: string) => {
+			const text =
+				message ?? Liferay.Language.get('an-unexpected-error-occurred');
 
-		setIsGenerating(false);
-		setProgressMessage(null);
+			setIsGenerating(false);
+			setProgressMessage(null);
 
-		setMessages((previousMessages) => [
-			...previousMessages,
-			{
-				error: true,
-				sender: 'assistant',
-				text,
-			},
-		]);
+			resetAnswerReveal();
 
-		Liferay.Util.openToast({
-			message: text,
-			type: 'danger',
-		});
-	}, []);
+			setMessages((previousMessages) => [
+				...previousMessages,
+				{
+					error: true,
+					sender: 'assistant',
+					text,
+				},
+			]);
+
+			Liferay.Util.openToast({
+				message: text,
+				type: 'danger',
+			});
+		},
+		[resetAnswerReveal]
+	);
 
 	const sendMessage = useCallback(
 		async (text: string) => {
@@ -465,32 +577,27 @@ export default function useAIChat({
 							);
 						}
 
-						setMessages((previousMessages) => {
-							const lastMessage = previousMessages.at(-1);
-							const messages = previousMessages.slice(0, -1);
+						if (isRevealable(assistantMessage)) {
+							revealAnswer(assistantMessage);
+						}
+						else {
+							finishRevealing();
 
-							if (
-								lastMessage?.images?.length &&
-								assistantMessage?.images?.length
-							) {
-								return [
-									...messages,
-									{
-										...assistantMessage,
-										images: [
-											...lastMessage.images,
-											...assistantMessage.images,
-										],
-									},
-								];
-							}
+							answerRevealedRef.current = false;
 
-							return [...previousMessages, assistantMessage];
-						});
+							setMessages((previousMessages) =>
+								addAssistantMessage(
+									previousMessages,
+									assistantMessage
+								)
+							);
+						}
 
 						setMessage('');
 					}
 					catch {
+						resetAnswerReveal();
+
 						setMessages((previousMessages) => [
 							...previousMessages,
 							{error: true, sender: 'assistant', text: ''},
@@ -542,6 +649,8 @@ export default function useAIChat({
 						text = '';
 					}
 
+					resetAnswerReveal();
+
 					setMessages((previousMessages) => [
 						...previousMessages,
 						{
@@ -556,7 +665,7 @@ export default function useAIChat({
 				}
 			);
 		});
-	}, [sendMessage]);
+	}, [finishRevealing, resetAnswerReveal, revealAnswer, sendMessage]);
 
 	const closeAIAssistantChatConnection = useCallback(() => {
 		connectionIdRef.current++;
@@ -673,7 +782,7 @@ export default function useAIChat({
 		fileUploadSelectorRef,
 		getContextRef,
 		giveThumbsUp,
-		isGenerating: isGenerating || !!generatingBalloons.length,
+		isGenerating: isGenerating || !!generatingBalloons.length || revealing,
 		lastMessageRef,
 		markFeedbackGiven,
 		message,
@@ -682,6 +791,8 @@ export default function useAIChat({
 		onAction,
 		progressMessage,
 		reportContext,
+		revealingAnswer,
+		revealingAnswerRef,
 		runtimeContextRef,
 		scrollToBottom,
 		sendMessage,
